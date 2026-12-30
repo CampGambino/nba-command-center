@@ -1,0 +1,147 @@
+{
+ "id": "2026-12-29",
+ "date": "2026-12-29",
+ "generatedAt": "2026-12-30T13:18:23.326Z",
+ "searched": [
+  "AP game recaps for all nine 12/29 games (ESPN summary API, article.story)",
+  "ESPN box scores (summary API) for LAL-HOU, IND-LAC, POR-BKN",
+  "Web search: NBA.com Starting 5 and 12/29 roundups (results were older nights and last season's pages; not used)"
+ ],
+ "summary": "A nine-game Tuesday led by 40-point returns from Luka Doncic and Shai Gilgeous-Alexander, Cooper Flagg's 39-point triple-double and LeBron James's record-age triple-double. Of 15 claims, 9 were on the site or an NBA Live card, 2 were ordinary team runs, 1 was wrong (Sengun had 28, not 30), 1 could not be checked (Flagg's career-best half), and 2 were missed: Doncic matching Harden's 11 forty-point games in 26, and Quentin Grimes's 7-for-7 from three.",
+ "items": [
+  {
+   "claim": "Luka Doncic scored 40 with 10 assists in his return, his 11th 40-point game in 26 appearances, the most in the league",
+   "player": "Luka Doncic",
+   "team": "LAL",
+   "source": "AP recap, Lakers 131-113 over Rockets",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: 40 pts, 10 ast, 6-16 3PT in 35 min; 11 games of 40+ in 26 played (next: Wembanyama 9, Gilgeous-Alexander 5). After the game: briefing 'Luka Dončić: 40+ points for the 11th time this season, the most in the NBA'. NBA Live: 40-PT GAME card."
+  },
+  {
+   "claim": "Doncic is the first player with 11 forty-point games in his first 26 of a season since James Harden in 2019-20",
+   "player": "Luka Doncic",
+   "team": "LAL",
+   "source": "AP recap, Lakers 131-113 over Rockets",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Career logs (current players, 2003-04 on): only one other player-season with even 9 forty-point games in its first 26 played, Harden 2019-20 with 11. The site has the count (11th, most in the NBA) but no comparison against past seasons at the same point; no NBA Live card for it.",
+   "cut": "For a player's Nth 40-point (or 30-point) game, compare his count with every player-season's count through the same number of games played, and say when someone last had as many that early"
+  },
+  {
+   "claim": "Quentin Grimes scored 21 and made all seven of his 3-point attempts",
+   "player": "Quentin Grimes",
+   "team": "LAL",
+   "source": "AP recap, Lakers 131-113 over Rockets",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Box: 21 pts, 7-8 FG, 7-7 3PT. Only the second 7-for-7 from three this season (Tristan da Silva 12/2); career logs show 0 to 5 such games a season among current players. Not his career high (8 threes, 3/17/25), so not in Streaks & outliers; odd lines start their no-miss template at 8 field goals; no NBA Live card (threes without a miss fires only at a record).",
+   "cut": "An odd-line template for threes without a miss: 6+ or 7+ made threes with no miss, with how often it happens a season"
+  },
+  {
+   "claim": "Cooper Flagg had 39 points, 11 rebounds and 10 assists for his second career triple-double, 12 days after his first at Philadelphia",
+   "player": "Cooper Flagg",
+   "team": "DAL",
+   "source": "AP recap, Mavericks 115-99 over Heat",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: 39 pts, 11 reb, 10 ast, 3 stl, 3 blk, 5-8 3PT. Box scores and career logs: his triple-doubles are 12/17 at PHI and 12/29, none as a rookie. After the game: briefing 'No other current player has had 35+ PTS, 10+ REB, 10+ AST, 3+ STL, 3+ BLK, 5+ 3P'; Streaks & outliers: 5 threes, season high (previous 3). NBA Live: triple-double card."
+  },
+  {
+   "claim": "Flagg's 27 first-half points (5 of 6 from three) were the most he has scored in a half",
+   "player": "Cooper Flagg",
+   "team": "DAL",
+   "source": "AP recap (corrected), Mavericks 115-99 over Heat",
+   "verdict": "can't check",
+   "ours": "n/a",
+   "note": "Quarter lines: 16 + 11 = 27 in the first half, 5-6 3PT; Game Flow's halves list has it. Our half-by-half lines cover this season only, so his rookie year can't be checked."
+  },
+  {
+   "claim": "Charlotte won its fifth straight and ninth in 10 games, beating Orlando 102-79",
+   "team": "CHA",
+   "source": "AP recap, Hornets 102-79 over Magic",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box scores: CHA W5, 9-1 over its last 10 (14-18). After the game: prep 'CHA is 9-1 since 12/12; it went 2-16 in the 18 games before that' and 'Brandon Miller over CHA's 5-game winning streak'. (buzz-ordinary stretch 9-1 in 10: not ordinary, chance 0.002; the site has the line.)"
+  },
+  {
+   "claim": "Orlando shot 4 for 32 (12.5%) from three",
+   "team": "ORL",
+   "source": "AP recap, Hornets 102-79 over Magic",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: ORL 4-32 3PT. teamlive: 12.5% is the 2nd-lowest 3-point percentage by any team this season (lowest CHI 11.1%, 10/21). After the game: briefing 'They also made 4 threes: their fewest this season; the fewest the Hornets have allowed this season'."
+  },
+  {
+   "claim": "Indiana erased a 23-point deficit behind a 40-point fourth quarter and won on Kelly Oubre Jr.'s corner 3 with 7.7 seconds left",
+   "team": "IND",
+   "source": "AP recap, Pacers 120-118 over Clippers",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Quarters: IND 30-18-32-40, LAC 30-37-30-21. Game Flow leads: IND down 23 (20 in the 4th) and won 120-118; LAC's biggest lead lost. NBA Live: 20+ lead lost card at the final."
+  },
+  {
+   "claim": "Victor Wembanyama had 25 points, nine rebounds and seven blocks in his return from an ankle sprain as San Antonio won its sixth straight",
+   "player": "Victor Wembanyama",
+   "team": "SAS",
+   "source": "AP recap, Spurs 123-104 over Grizzlies",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: 25 pts, 9 reb, 7 blk, 3-8 3PT (season high in blocks 8). SAS W6 (29-6). After the game: briefing 'Victor Wembanyama's 4th game with 25+ points, 3+ threes and 7+ blocks ... the most since 1983-84'; prep 'over SAS's 6-game winning streak'; briefing 'The Grizzlies scored 35 in the 1st half vs SAS, their fewest in a half this season (previous low: 39)'."
+  },
+  {
+   "claim": "Shai Gilgeous-Alexander scored 40 on 17-of-25 shooting, 3 of 3 from three, in his return as Milwaukee lost its 11th straight",
+   "player": "Shai Gilgeous-Alexander",
+   "team": "OKC",
+   "source": "AP recap, Thunder 116-104 over Bucks",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: 40 pts, 17-25 FG, 3-3 3PT, 9 ast. MIL has lost 11 straight (5-29). After the game: briefing 'Shai Gilgeous-Alexander: 40+ points for the 5th time this season, 3rd-most in the NBA'; team streaks table MIL L11; before the game teamlive carried MIL's 10 straight losses to OKC. NBA Live: 40-PT GAME card."
+  },
+  {
+   "claim": "Oklahoma City has won four straight and eight of its last 10",
+   "team": "OKC",
+   "source": "AP recap, Thunder 116-104 over Bucks",
+   "verdict": "true",
+   "ours": "ordinary",
+   "note": "Box scores: OKC W4, 8-2 over its last 10 (19-14). No site line for the stretch.",
+   "rule": "a 19-14 team shows a latest stretch as lopsided as 8-2 in 10 about 51 times in 100 when its results are shuffled; the line is made at 25 times in 100 or rarer"
+  },
+  {
+   "claim": "Portland snapped a four-game losing streak as Damian Lillard scored 24 in his return",
+   "team": "POR",
+   "source": "AP recap, Trail Blazers 132-118 over Nets",
+   "verdict": "true",
+   "ours": "ordinary",
+   "note": "Box scores: POR had lost 4 straight (LLLL) before beating BKN; Lillard 24 pts in 26 min, 3-11 3PT.",
+   "rule": "it ended 4 losses overall and 3 losses at home this season; the rule starts at 5 (a home or road run can be longer with last season's games: read the site's line if there is one)"
+  },
+  {
+   "claim": "LeBron James had 16 points, 10 rebounds and 11 assists, breaking his own record as the oldest player with a triple-double",
+   "player": "LeBron James",
+   "team": "PHI",
+   "source": "AP recap, 76ers 128-85 over Kings",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: 16 pts, 10 reb, 11 ast, 3 stl. After the game: briefing 'LeBron James (41 years, 364 days) ... the oldest player with a triple-double since 1973-74 (he already was, at 41 years, 330 days)'; also 'PHI won by 43 on 12/29: the first win by 40 or more by the 76ers since 12/16/23' and 'The Kings are 2-16 at home'. NBA Live: triple-double card."
+  },
+  {
+   "claim": "Alperen Sengun scored 30 points with eight rebounds for Houston",
+   "player": "Alperen Sengun",
+   "team": "HOU",
+   "source": "AP recap, Lakers 131-113 over Rockets",
+   "verdict": "wrong",
+   "ours": "n/a",
+   "note": "Our box score and ESPN's both give Sengun 28 points (8-13 FG, 1-2 3PT, 11-12 FT), 8 rebounds, 6 assists, not 30."
+  },
+  {
+   "claim": "Reed Sheppard scored a season-high 23 for Houston, which has lost five of eight",
+   "player": "Reed Sheppard",
+   "team": "HOU",
+   "source": "AP recap, Lakers 131-113 over Rockets",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: 23 pts, 7-9 3PT. Streaks & outliers: '23 points (season high (previous 20)); 7 threes (season high (previous 6))'. HOU 3-5 over its last 8: briefing 'HOU went 19-5 in its first 24 games; 3-5 since (12/13 on)'."
+  }
+ ]
+}
