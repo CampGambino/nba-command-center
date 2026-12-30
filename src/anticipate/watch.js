@@ -93,7 +93,7 @@ export function gameSizedList(m, t) {
   return most != null && Number(m.passing.total) <= most && Number.isFinite(cur) && cur > 0 && Number.isFinite(all) && all >= GAME_LIST.times * cur;
 }
 
-export async function buildWatch({ team, notesDate, milestones, espn, today, sims = 4000, nba = null, verified = null, guideBase = null, report = null, rivalOf = null, gameBest = null }) {
+export async function buildWatch({ team, notesDate, milestones, espn, today, sims = 4000, nba = null, verified = null, guideBase = null, report = null, rivalOf = null, gameBest = null, dob = null }) {
   const tracked = await trackMilestones({ team, notesDate, milestones, espn, nba, today, verified, guideBase });
   const warnings = [...tracked.warnings], problems = [...tracked.problems];
   let tonightGame = null;
@@ -206,6 +206,14 @@ export async function buildWatch({ team, notesDate, milestones, espn, today, sim
     items.push(it);
     const t = m.tracking || {};
     if (!t.espnId || t.need == null) { it.note = t.status === "off-roster" ? "not live" : "can't project (no player match or no need)"; continue; }
+    // 0.370.160: a list with an age in its name is over for him from the birthday that takes him off it (ageClosed, below)
+    const shut = ageClosed(m.qualifier, dob?.[t.espnId], today);
+    if (shut) {
+      it.stale = true;
+      if (m.current != null) { it.current = m.current; if (m.target != null) it.need = m.target - m.current; else if (m.need != null) it.need = m.need; }
+      it.note = `the list counts what he did ${shut.say}; he turned ${shut.limit} on ${shut.turned}`;
+      continue;
+    }
     if (t.reached) {
       if (t.delta > 0) { it.reached = true; it.note = `reached in the ${t.gamesSince} game(s) since the notes`; }
       else if (t.corrected) { it.stale = true; it.note = `already passed: the notes' total was last season's (${t.corrected.from}); now ${t.current} vs ${t.target}`; }
@@ -309,6 +317,35 @@ export async function buildWatch({ team, notesDate, milestones, espn, today, sim
 }
 
 const round = (x) => (x == null ? null : Math.round(x * 1000) / 1000);
+/**
+ * 0.370.160 (the user, 12/29, 9:03 PM, of NBA Live's "PASSING JALEN DUREN · Cooper Flagg (DAL) — chasing Jalen Duren (#2) in
+ * NBA history (list: by a teen) · 7 rebounds by a teen tonight · 673 on the list": "cooper flagg isn't a teen anymore. what
+ * else is not updated?"). He turned 20 on 12/21. The Mavericks' notes print his final totals as a teenager (2,165 points, 644
+ * rebounds, 516 assists); the build took them for a running count, added his three games since, and was eight days from a
+ * card saying he passed LeBron James for the most points by a teenager. THE RULE, the age twin of the first-N-games rule
+ * below (0.244.0): a list with an age in its name ("by a teen", "21 or younger", "before turning 22", "age 20") is a chase
+ * only while he is under that age. From his birthday the item is left out as a stale one is (no card, no line), its number is
+ * the notes' printed one again, and the note says the day he turned. A player with no birthdate on file is left as he was.
+ *   ageLimit: the first age that is off the list. "age N" is read as through age N, the later of its two readings, so a
+ *   list is never closed early.
+ */
+export function ageLimit(q) {
+  const s = String(q || ""); let m;
+  if (/\bteen(?:ager|aged)?s?\b/i.test(s)) return 20;
+  if ((m = /\b(\d{2}) (?:or|and) (?:younger|under)\b/i.exec(s))) return +m[1] + 1;
+  if ((m = /\bbefore (?:turning |age )?(\d{2})\b/i.exec(s))) return +m[1];
+  if ((m = /\bunder (?:the )?age (?:of )?(\d{2})\b/i.exec(s))) return +m[1];
+  if ((m = /\bage (\d{2})\b/i.exec(s))) return +m[1] + 1;
+  return null;
+}
+/** His age in whole years on a day ("YYYY-MM-DD" both). */
+export const ageOn = (dob, day) => { if (!dob || !day) return null; const y = +day.slice(0, 4) - +dob.slice(0, 4); return day.slice(5, 10) < dob.slice(5, 10) ? y - 1 : y; };
+/** null while the list is open for him or his birthdate is unknown; else the age that closed it and the day he reached it. */
+export function ageClosed(qualifier, dob, today) {
+  const limit = ageLimit(qualifier), age = ageOn(dob, today);
+  if (limit == null || age == null || age < limit || limit > 60) return null;
+  return { limit, turned: `${+dob.slice(0, 4) + limit}${dob.slice(4, 10)}`, say: limit === 20 && /teen/i.test(String(qualifier)) ? "as a teenager" : `before turning ${limit}` };
+}
 /** "through 20 games", "through the first 20 games", "first 20 games" -> 20; any other qualifier -> null. */
 export function gameWindow(q) {
   const m = /\b(?:through (?:the |his )?(?:first )?|first )(\d+) games\b/i.exec(String(q || ""));

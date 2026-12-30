@@ -59,6 +59,9 @@ export async function buildSite({ entries, games = [], uncounted = [], espn, nba
   // Outside confirmations (Basketball Reference pages the user checked) settle a notes-vs-ESPN difference (0.72.4).
   let verified = null;
   try { verified = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "verified-totals.json"), "utf8")); } catch { /* none: nothing is settled */ }
+  // 0.370.160: birthdates (tools/birthdates.mjs), so a list with an age in its name closes on his birthday (watch.js ageClosed)
+  let dob = null;
+  try { dob = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "birthdates.json"), "utf8")).dob || null; } catch (e) { console.error(`birthdates not read (an age list stays open for everyone): ${e.message}`); }
   // 0.141.2: tonight's NBA injury report (the last one read by situations.js, docs/data/injuries.json) when it is
   // today's: it sets each card's chance to play tonight; ESPN's feed is kept for return dates and as the fallback.
   // 0.141.5: the newest posted report, read here (this step runs before situations.js saves one); the last saved
@@ -116,7 +119,7 @@ export async function buildSite({ entries, games = [], uncounted = [], espn, nba
     let watchItems = [], tonightGame = null;
     if (parsed) {
       // 0.163.0: notes with a misprinted date are tonight's (src/notes/watcher.js misprintedDate): no game came after them
-      const w = await buildWatch({ team: e.team, notesDate: e.notes?.misprint ? e.notes.misprint.date : parsed.meta.gameDate, milestones: parsed.milestones, espn, nba, today, verified, guideBase, report, rivalOf, gameBest });
+      const w = await buildWatch({ team: e.team, notesDate: e.notes?.misprint ? e.notes.misprint.date : parsed.meta.gameDate, milestones: parsed.milestones, espn, nba, today, verified, guideBase, report, rivalOf, gameBest, dob });
       reports.push({ ...w, opponent: parsed.meta.opponent, notesStatus: base.notesStatus });
       watchItems = w.items; tonightGame = w.tonightGame; problems.push(...w.problems);
     }

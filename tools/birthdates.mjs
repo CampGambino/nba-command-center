@@ -14,6 +14,24 @@ import path from "node:path";
 
 const arg = (k, d = null) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
 const DIR = arg("--dir", "/home/claude/work/full"), OUT = arg("--out", "src/data/birthdates.json"), CACHE = "/home/claude/work/dob";
+// 0.370.160: `--current` adds only the players on a current roster (docs/data/teams) that the file lacks, and leaves every
+// other entry as it is: one request each, no archive needed. Run it when a player has debuted since the file was built.
+//   NODE_USE_ENV_PROXY=1 node tools/birthdates.mjs --current
+if (process.argv.includes("--current")) {
+  const file = JSON.parse(fs.readFileSync(OUT, "utf8")), names = {};
+  for (const f of fs.readdirSync("docs/data/teams").filter((x) => x.endsWith(".json"))) Object.assign(names, JSON.parse(fs.readFileSync(path.join("docs/data/teams", f), "utf8")).names || {});
+  const lack = Object.keys(names).filter((id) => /^\d+$/.test(id) && !file.dob[id]);
+  let added = 0; const none = [];
+  for (const id of lack) {
+    let x = null;
+    for (let a = 0; a < 3 && !x; a++) { try { const r = await fetch(`https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/${id}?lang=en&region=us`); if (r.status === 404) break; if (r.ok) x = await r.json(); } catch {} if (!x) await new Promise((res) => setTimeout(res, 1500)); }
+    if (x?.dateOfBirth) { file.dob[id] = x.dateOfBirth.slice(0, 10); added++; } else none.push(names[id]);
+    if (x?.debutYear && !file.debut[id]) file.debut[id] = x.debutYear;
+  }
+  if (added) fs.writeFileSync(OUT, JSON.stringify({ ...file, built: new Date().toISOString().slice(0, 10), n: Object.keys(file.dob).length, dob: Object.fromEntries(Object.entries(file.dob).sort()), debut: Object.fromEntries(Object.entries(file.debut).sort()) }));
+  console.log(`${Object.keys(names).length} current players, ${lack.length} without a birthdate on file, ${added} added${none.length ? `; ESPN has none for ${none.join(", ")}` : ""}`);
+  process.exit(0);
+}
 fs.mkdirSync(CACHE, { recursive: true });
 const ids = new Set();
 for (const f of fs.readdirSync(DIR).filter((x) => /^f-(nba-)?\d+\.json$/.test(x))) {

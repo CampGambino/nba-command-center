@@ -500,6 +500,12 @@ for (const [team, r] of Object.entries(results)) {
         const done = (await buildWatch({ team: "CHA", notesDate: "2026-11-09", milestones: sub("through 2 games"), espn, today: "2026-11-09", sims: 500 })).items[0];
         const open = (await buildWatch({ team: "CHA", notesDate: "2026-11-09", milestones: sub("through 70 games"), espn, today: "2026-11-09", sims: 500 })).items[0];
         const teen = (await buildWatch({ team: "CHA", notesDate: "2026-11-09", milestones: sub("by a teen"), espn, today: "2026-11-09", sims: 500 })).items[0];
+        // 0.370.160: the same list for a player who has turned 20 is over; with no birthdate on file it is left as it was (above)
+        const pid = wi(pick.player, pick.stat).espnId;
+        const grown = (await buildWatch({ team: "CHA", notesDate: "2026-11-09", milestones: sub("by a teen"), espn, today: "2026-11-09", sims: 500, dob: { [pid]: "2006-11-09" } })).items[0];
+        const young = (await buildWatch({ team: "CHA", notesDate: "2026-11-09", milestones: sub("by a teen"), espn, today: "2026-11-09", sims: 500, dob: { [pid]: "2006-11-10" } })).items[0];
+        ok(grown.stale && /as a teenager; he turned 20 on 2026-11-09/.test(grown.note) && grown.pTonight == null && !young.stale,
+          "watch (0.370.160; \"cooper flagg isn't a teen anymore\"): a list by a teen is over on his 20th birthday and open the day before", JSON.stringify({ grown: [grown.stale, grown.note], young: young.stale }));
         const BS = fs.readFileSync(path.join(root, "src", "site", "build.js"), "utf8");
         ok(gameWindow("through 20 Games") === 20 && gameWindow("THROUGH THE FIRST 15 GAMES") === 15 && gameWindow("first 10 games") === 10 && gameWindow("by a teen") === null
           && done.stale && /first 2 games; he has played \d+/.test(done.note) && !open.stale && open.pTonight != null && open.qualifier === "through 70 games" && !teen.stale
@@ -11268,6 +11274,20 @@ await bridgeChecks(ok, root);
       && have.get("Al Horford") === 1 && have.get("DeAndre Jordan") === 3 && !have.has("Harrison Barnes") && !have.has("Mike Conley") && Object.keys(file.players).length >= 30,
       "a name from career points (0.370.159; \"i like option b, but it dings horford too much\", \"deandre jordan is too high\"): only after an All-NBA selection and at 70%. 15,077 points with one selection is a name (standing 0.61); 14,572 with none is his best season's 0.47; 9,536 with three is 0.42 (0.38 as a standing); a 22-point season still outranks the career (Klay Thompson 0.74); the file has Horford and Jordan, not Barnes or Conley",
       JSON.stringify({ horford, barnes, jordan, klay, conley, st, n: Object.keys(file.players).length }));
+  }
+  {
+    // 0.370.160 (the user, 12/29, of NBA Live's "Cooper Flagg (DAL) — chasing Jalen Duren (#2) in NBA history (list: by a teen) ·
+    // 7 rebounds by a teen tonight · 673 on the list": "cooper flagg isn't a teen anymore. what else is not updated?")
+    const W = await import("../src/anticipate/watch.js"), flagg = "2006-12-21";
+    const lim = ["BY A TEEN", "teenagers", "21 or younger", "before turning 22", "before 21", "under the age of 23", "age 20", "Centers", "through 30 Games", "by a Rookie", "SINCE 2022", "under 42 rebounds", "before 2019"].map(W.ageLimit);
+    const before = W.ageClosed("BY A TEEN", flagg, "2026-12-20"), on = W.ageClosed("BY A TEEN", flagg, "2026-12-21"), after = W.ageClosed("BY A TEEN", flagg, "2026-12-29"), later = W.ageClosed("21 or younger", flagg, "2028-12-21");
+    const born = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "birthdates.json"), "utf8")).dob;
+    ok(JSON.stringify(lim) === JSON.stringify([20, 20, 22, 22, 21, 23, 21, null, null, null, null, null, null]) && W.ageOn(flagg, "2026-12-20") === 19 && W.ageOn(flagg, "2026-12-21") === 20
+      && before === null && on?.limit === 20 && on.turned === "2026-12-21" && after?.say === "as a teenager" && W.ageClosed("BY A TEEN", null, "2026-12-29") === null && W.ageClosed("Centers", flagg, "2026-12-29") === null
+      && W.ageClosed("21 or younger", flagg, "2026-12-29") === null && later?.turned === "2028-12-21" && later.say === "before turning 22" && born["5041939"] === flagg
+      && /const shut = ageClosed\(m\.qualifier, dob\?\.\[t\.espnId\], today\);/.test(fs.readFileSync(path.join(root, "src", "anticipate", "watch.js"), "utf8")) && /gameBest, dob \}\)/.test(fs.readFileSync(path.join(root, "src", "site", "build.js"), "utf8")),
+      "watch (0.370.160; \"cooper flagg isn't a teen anymore\"): a list with an age in its name closes on the birthday that takes him off it (a teen list at 20, \"21 or younger\" at 22, \"before turning 22\" at 22); the day before it is open; with no birthdate nothing closes; a position, a games window or a year is no age; the notes build passes the birthdates in",
+      JSON.stringify({ lim, before, on, after, later }));
   }
   const sp = fs.readFileSync(path.join(root, "src", "situations", "splits.js"), "utf8");
   ok(/const down = ptsDown \|\| \(fgDown && wp <= bp\), up = ptsUp \|\| \(fgUp && wp >= bp\);/.test(sp) && /wr <= rate - SPLITS\.bigFg/.test(sp) && !/thDown/.test(sp),
