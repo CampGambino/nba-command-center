@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.161 (2026-12-30): the two looked-up game states counted forward to this week
+
+- **What:** `src/data/seeded-lists.json` `situations`: "teams down 10+ in overtime are 1-180 over the last 29 seasons" is now 1-182 over the last 30 (as of 12/28/26), and "one game of 37,964 since 1996-97 has had the road team score 100 before the home team had 50" is now one game of about 38,500 (as of 12/29/26). Data only; the bridge is unchanged, so NBA Live's small print reads "looked up 12/29/26, not counted since". Also a note to NBA Live (`docs/notes/to-nba-live.md`) with his word on its 40-PT WATCH card.
+- **Why:** the user, 12/30, 12:01 AM, with the ALMOST NEVER card from PHI @ SAC ("looked up 4/30/26, not counted since"): "image 5 is a cool stat, but why has it not been updated and how many more stats don't have accurate information". They are records a stats account looked up over 29 seasons of play-by-play; the site keeps play-by-play only from 2026-27, so the build never counted them forward.
+- **How counted:** ESPN's scoreboard for every day from each lookup to 12/29/26 (718 regular-season, play-in and playoff games) and the play-by-play of each candidate. Overtime: 27 overtime games, two more teams trailed by 10+ in overtime and both lost (Cleveland at New York 5/19/26, Charlotte against Portland 12/19/26). Road 100 before home 50: 7 games passed the quarter-score screen and none did it; on 12/29 Sacramento reached 50 with Philadelphia at 91.
+- **Test:** 1 new, failing on the old file. Suite without the notes PDFs 2,047 passed, 0 failed.
+- **Unproven / not done:** this is one count by hand; the build still does not count them forward, so they go stale again from the next game that qualifies. The two playoff-only records (6+ up in the last 30 seconds, 1713-2, looked up 4/25/26; 14+ down in the final 2:50, 1-970, looked up 5/21/25) are not switched on and were not recounted. "About 38,500" is his source's 37,964 plus 536 games, with a game or two of doubt on the lookup night.
+
 ## 0.370.160 (2026-12-29): a list with an age in its name closes on his birthday
 
 - **What:** `src/anticipate/watch.js`, new `ageLimit`, `ageOn`, `ageClosed`: a notes list with an age in its name ("by a teen", "21 or younger", "before turning 22", "age 20") is a chase only while the player is under that age. From the birthday that takes him off it the watch item is marked stale (no NBA Live card, no site line), its number goes back to the one the notes print, and its note says the day he turned. `src/site/build.js` reads `src/data/birthdates.json` and passes it in; with no birthdate on file nothing closes. `tools/birthdates.mjs --current` adds the current players the file lacks without rebuilding it; run now, it added 8 (3,140 birthdates).

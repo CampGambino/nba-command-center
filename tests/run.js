@@ -11289,6 +11289,14 @@ await bridgeChecks(ok, root);
       "watch (0.370.160; \"cooper flagg isn't a teen anymore\"): a list with an age in its name closes on the birthday that takes him off it (a teen list at 20, \"21 or younger\" at 22, \"before turning 22\" at 22); the day before it is open; with no birthdate nothing closes; a position, a games window or a year is no age; the notes build passes the birthdates in",
       JSON.stringify({ lim, before, on, after, later }));
   }
+  {
+    // 0.370.161 (the user, 12/30, of "one game of 37,964 since 1996-97 … looked up 4/30/26, not counted since": "why has it not
+    // been updated"): the two regular-season looked-up game states carry the count of 12/30, not the first lookup's
+    const sits = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(root, "src", "data", "seeded-lists.json"), "utf8")).situations.map((x) => [x.id, x]));
+    ok(/are 1-182 over the last 30 seasons/.test(sits["ot-down-10"].text) && sits["ot-down-10"].asOf >= "2026-12-28" && /one game of about 38,500 since 1996-97/.test(sits["road-100-before-50"].text) && sits["road-100-before-50"].asOf >= "2026-12-29",
+      "looked-up game states (0.370.161; \"why has it not been updated\"): teams down 10+ in overtime are 1-182 and the road-100-before-50 game is still the only one, both counted through late December 2026",
+      JSON.stringify([sits["ot-down-10"].text, sits["ot-down-10"].asOf, sits["road-100-before-50"].text, sits["road-100-before-50"].asOf]));
+  }
   const sp = fs.readFileSync(path.join(root, "src", "situations", "splits.js"), "utf8");
   ok(/const down = ptsDown \|\| \(fgDown && wp <= bp\), up = ptsUp \|\| \(fgUp && wp >= bp\);/.test(sp) && /wr <= rate - SPLITS\.bigFg/.test(sp) && !/thDown/.test(sp),
     "splits (0.205.0, 0.206.0; Quickley's 3rd quarters, 4.9 against 4.4: \"there is barely any difference\"; then \"also field goal percentage will be something to monitor\"): his points have to move, or his field-goal percentage by 15 points with his points not the other way; threes alone are no line", "");

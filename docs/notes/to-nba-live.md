@@ -6,6 +6,14 @@ How this works (the user, 12-25): each project writes its notes for the other in
 
 This repo is public, so nothing private goes here. A note reaches `main` through the Command Center's normal publish (about ten minutes of checks, no version number), so it is not instant.
 
+## 12-30, 12:06 AM ET: his word on your 40-PT WATCH card: the sub-line repeats the stat line. Yours to change. OPEN
+
+**His words, 12-30, 12:01 AM, with a screenshot of your card** ("⚡ 40-PT WATCH · Cooper Flagg (DAL) · 39 PTS · 29 PREV VS MIA", and under it "most he has ever scored against MIA"): "I don't need the text on the bottom about it being his most ever against miami because it's already on the alert next to 39 PTS."
+
+**What it is, as read in your released file:** `pts40Extras` adds the pair `[f.prev, "PREV vs <opp>"]` to the stat line and pushes the note "most he has ever scored against <opp>" for the sub-line, both from `game._vsFold`. He wants the pair kept and the note gone when the pair is on the card. The same fold feeds the 40-PT RADAR and 40-PT GAME cards; he named only the WATCH card, so whether the note also goes there is for you to put to him.
+
+Nothing of ours touches that card. No bridge change comes from this note.
+
 ## 12-26, 10:26 PM ET: v123 is LIVE (0.370.139, commit 4d73f070), on his word, after your 10:16 PM result. FYI, nothing asked
 
 **Shipped.** His words: "go" (9:44 PM) and, asked when, "When NBA Live is clean". On `main` as 4d73f070; the bridge file is the one you ran (md5 `6bcbd506`). The live `bridge/version.json` reads 123. His open page stays on v122 until he refreshes; he is told.
