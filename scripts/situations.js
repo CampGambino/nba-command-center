@@ -2192,8 +2192,9 @@ try {
     try { const { allowedCounts } = await import("../src/anticipate/seasonlong.js"); const C = allowedCounts({ pg: playerGames(rows), rows }); defense = { n30: C.n30, n40: C.n40, teams: Object.fromEntries(Object.entries(C.teams).map(([t, x]) => [t, { gp: x.gp, t30: x.t30, t40: x.t40 }])) }; } catch (e) { console.error(`defense counts not written: ${e.message}`); }
     // 0.79: rare game states with a record someone looked up (seeded-lists.json `situations`), for NBA Live to show when a
     // live game enters one. The playoff ones wait for the playoffs.
+    // 0.370.162: `end`, what settles a situation (bridge v124 ends its card on it), goes through as written
     let situations = [];
-    try { situations = (JSON.parse(fs.readFileSync(path.join(root, "src", "data", "seeded-lists.json"), "utf8")).situations || []).filter((x) => !x.playoffs).map(({ id, when, text, asOf }) => ({ id, when, text, asOf })); } catch (e) { console.error(`situations not written: ${e.message}`); }
+    try { situations = (JSON.parse(fs.readFileSync(path.join(root, "src", "data", "seeded-lists.json"), "utf8")).situations || []).filter((x) => !x.playoffs).map(({ id, when, end, text, asOf }) => ({ id, when, ...(end ? { end } : {}), text, asOf })); } catch (e) { console.error(`situations not written: ${e.message}`); }
     // 0.72.8: the big names (prep stats' prominence, 0.6+), for NBA Live's milestone cards: a lesser round number gets a card only for them.
     let stars = null;
     try { const st = rd("prep.json").stars || {}; stars = Object.fromEntries(Object.entries(st).filter(([, v]) => v >= 0.6).map(([n, v]) => [n, Math.round(v * 100) / 100])); } catch { /* no prep stats: no exceptions */ }

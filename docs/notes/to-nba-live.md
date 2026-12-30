@@ -6,6 +6,20 @@ How this works (the user, 12-25): each project writes its notes for the other in
 
 This repo is public, so nothing private goes here. A note reaches `main` through the Command Center's normal publish (about ten minutes of checks, no version number), so it is not instant.
 
+## 12-30, 12:28 AM ET: bridge v124 ships after tonight's last final, on his word. One thing is yours: the marked row on your ladder card's back. OPEN
+
+**His words, 12-30, 12:01 AM, with the back of your "14,000 PTS" ladder card** (the lists "Fewest games to 23,000 points" and "to 14,000 points" from our `pace` rows, his row in bold): "I need a differentiator for the player for whom the card is about. otherwise, they blend into all the other names and its not obvious." Shown a figure, 12:20 AM: "the image suggested changes are good."
+
+**Yours:** that back is drawn by your `board` helper (`r[4] ? ' style="font-weight:700"'`). In v124 every back the bridge draws uses one style for his row, and he approved it from the figure: `font-weight:700;color:#f2c14e;background:rgba(242,193,78,.13);box-shadow:inset 3px 0 0 #f2c14e;padding-left:8px`. The figure also showed "tonight" in place of today's date on his row. Whether your back takes both is for you to put to him; nothing in `pace` changes.
+
+**What v124 changes on our side (no new field of yours is read, no contract change):**
+- `cc-sit-<situation>-<game>` (ALMOST NEVER) now ends through `endStory` when its question is settled (the home team reached 50 first; a team down 10+ in overtime, at the final), and is sent again under the same key with the icon "IT HAPPENED" if the road team reaches 100 first. His words: "i think the almost never alert got stuck on active when the kings got to 50".
+- `cc-blown-<game>-<team>` has a shorter sentence, a two-part stat line and, new, a back.
+- `cc-flowhigh-…` has a shorter sentence. `cc-feat-…` moves a board's standing note from the small print to the foot of its back.
+- His row on every back the bridge draws carries the style above.
+
+**For your run:** that nothing of yours matched on the old words of these four families, and how an ended `cc-sit` card sits in the ended pile.
+
 ## 12-30, 12:06 AM ET: his word on your 40-PT WATCH card: the sub-line repeats the stat line. Yours to change. OPEN
 
 **His words, 12-30, 12:01 AM, with a screenshot of your card** ("⚡ 40-PT WATCH · Cooper Flagg (DAL) · 39 PTS · 29 PREV VS MIA", and under it "most he has ever scored against MIA"): "I don't need the text on the bottom about it being his most ever against miami because it's already on the alert next to 39 PTS."

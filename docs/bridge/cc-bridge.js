@@ -289,7 +289,11 @@
  */
 (function () {
   "use strict";
-  var VERSION = 123;
+  var VERSION = 124;
+  // v124 (the user, 12/30, of a card's back with his row in bold among ten names: "I need a differentiator for the player for
+  // whom the card is about. otherwise, they blend into all the other names and its not obvious"; shown gold with a bar and a
+  // tinted band: "the image suggested changes are good"): one style for his row on every back.
+  var ME_ROW = "font-weight:700;color:#f2c14e;background:rgba(242,193,78,.13);box-shadow:inset 3px 0 0 #f2c14e;padding-left:8px";
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1841,7 +1845,7 @@ function teamStake(t, g) {
     L.sort(function (a, b) { return b.v - a.v || (a.me ? -1 : 0); });
     var mine = L.findIndex(function (r) { return r.me; });
     var place = function (k) { return L.filter(function (r) { return r.v > L[k].v; }).length + 1; };
-    var line = function (k) { var r = L[k]; return '<div class="alert-back-play"' + (r.me ? ' style="font-weight:700"' : "") + '><span class="abp-time">' + place(k) + ".</span> " + escH(r.name) + " · <strong>" + r.v.toLocaleString() + (r.al ? "+" : "") + "</strong></div>"; };   // v29.1: "8+" = at least (games missing from our box scores)
+    var line = function (k) { var r = L[k]; return '<div class="alert-back-play"' + (r.me ? ' style="' + ME_ROW + '"' : "") + '><span class="abp-time">' + place(k) + ".</span> " + escH(r.name) + " · <strong>" + r.v.toLocaleString() + (r.al ? "+" : "") + "</strong></div>"; };   // v29.1: "8+" = at least (games missing from our box scores)
     var html = '<div class="alert-back-title">' + escH(title) + "</div>";
     // v86 (the user, 12/14: "scottie barnes tied antonio davis but davis is no longer visible, which is wrong since both
     // are tied for 5th"; and "if the difference between the top and the current player is next in line, then no need to
@@ -1871,7 +1875,7 @@ function teamStake(t, g) {
     var html = '<div class="alert-back-title">' + escH((i.scope === "franchise" ? "🏛️ " + i.team + " history" : i.scope === "nba" ? "📜 NBA history" : "📋 List") + " · " + label + " · as printed in " + i.team + "'s notes") + "</div>";
     for (var k = 0; k < L.length; k++) {
       var r = L[k], unknown = r.me && from > 1 && above(k) === 0;
-      html += '<div class="alert-back-play"' + (r.me ? ' style="font-weight:700"' : "") + '><span class="abp-time">' + (unknown ? "↑" : (from + above(k)) + ".") + "</span> " + escH(r.name) + " · <strong>" + r.v.toLocaleString() + "</strong></div>";
+      html += '<div class="alert-back-play"' + (r.me ? ' style="' + ME_ROW + '"' : "") + '><span class="abp-time">' + (unknown ? "↑" : (from + above(k)) + ".") + "</span> " + escH(r.name) + " · <strong>" + r.v.toLocaleString() + "</strong></div>";
     }
     return html;
   }
@@ -2112,7 +2116,7 @@ function teamStake(t, g) {
             var top5 = L.games.slice().sort(function (a, b) { return b.value - a.value; }).slice(0, 5);
             var back = '<div class="alert-back-title">' + escH(bk[1].replace(/'s$/, "")) + " single-game list · " + LIST_WORD[stat] + " (" + L.floor + "+, " + L.games.length + " games)</div>"
               + top5.map(function (g) { return '<div class="alert-back-play"><span class="abp-time">' + g.value + "</span> · <strong>" + escH(g.player) + "</strong> · " + escH(g.team) + (g.opp ? " vs " + escH(g.opp) : "") + (g.date ? ", " + escH(g.date) : "") + "</div>"; }).join("")
-              + '<div class="alert-back-play" style="font-weight:700"><span class="abp-time">' + v + "</span> · " + escH(name) + " tonight</div>";
+              + '<div class="alert-back-play" style="' + ME_ROW + '"><span class="abp-time">' + v + "</span> · " + escH(name) + " tonight</div>";
             if (nearRecord) {
               // v40 (the user, 11/27: "these are the same thing"): on the list and counting down to its record is ONE card.
               // The countdown carries his place on the list and the list on its back; no separate list card beside it.
@@ -2188,7 +2192,7 @@ function teamStake(t, g) {
           // tonight's line sits in its place on each list it reaches (Jayson Tatum's 7 threes second among the knockout rounds,
           // not under Sam Hauser's 5), and a list shows its top 5 and everyone tied with the 5th (Mitchell Robinson's 4 blocks,
           // the sixth at the knockout-round record, was cut). Below every list, it stays at the foot, as before.
-          var mine = '<div class="alert-back-play" style="font-weight:700"><span class="abp-time">' + v + "</span> · " + escH(name) + " tonight (" + CUP_GAME_WORD[cg.round || "group"] + ")</div>", placed = false;
+          var mine = '<div class="alert-back-play" style="' + ME_ROW + '"><span class="abp-time">' + v + "</span> · " + escH(name) + " tonight (" + CUP_GAME_WORD[cg.round || "group"] + ")</div>", placed = false;
           var row = function (e) { return '<div class="alert-back-play"><span class="abp-time">' + e[0] + "</span> · <strong>" + escH(e[1]) + "</strong> · " + escH(e[2]) + " vs " + escH(e[3]) + ", " + mdy(e[4]) + " · " + CUP_GAME_WORD[e[5]] + "</div>"; };
           var back = function (L, title) {
             var shown = L.filter(function (e, i) { return i < 5 || (L[4] && e[0] === L[4][0]); }), at = shown.filter(function (e) { return e[0] >= v; }).length;
@@ -2364,7 +2368,7 @@ function teamStake(t, g) {
             var gw = which === "rookie" ? "by a rookie in a Christmas Day game" : "in a Christmas Day game", rw = which === "rookie" ? "CHRISTMAS ROOKIE" : "CHRISTMAS";
             var last = L.rows[L.rows.length - 1][0], placeN = 1 + B.filter(function (e) { return e[0] > v; }).length, tied = B.some(function (e) { return e[0] === v; });
             var canPlace = v >= last && v >= (XMAS_PLACE_MIN[stat] || 0) && placeN <= Math.min(L.rows.length, XMAS_GAME_TOP);
-            var mine = '<div class="alert-back-play" style="font-weight:700"><span class="abp-time">' + v + "</span> · " + escH(name) + " today</div>", rows = B.filter(function (e, i) { return i < 5 || (B[4] && e[0] === B[4][0]); });
+            var mine = '<div class="alert-back-play" style="' + ME_ROW + '"><span class="abp-time">' + v + "</span> · " + escH(name) + " today</div>", rows = B.filter(function (e, i) { return i < 5 || (B[4] && e[0] === B[4][0]); });
             var at = rows.filter(function (e) { return e[0] >= v; }).length, back = rows.map(function (e) { return '<div class="alert-back-play"><span class="abp-time">' + e[0] + "</span> · <strong>" + escH(e[1]) + "</strong> · " + escH(e[2]) + "</div>"; });
             back.splice(at, 0, mine);
             var backHtml = '<div class="alert-back-title">' + escH((which === "rookie" ? "Christmas Day, rookies · " : "Christmas Day, every game · ") + word) + "</div>" + back.join("");
@@ -3156,7 +3160,7 @@ function teamStake(t, g) {
   // the all-time mark from NBA Live's own book, when NBA Live has one.
   function seasonBack(title, list, isMe, rowText, rows, foot) {
     var place = function (x) { return list.filter(function (y) { return y.pts > x.pts; }).length + 1; };
-    var row = function (x) { return '<div class="alert-back-play"' + (isMe(x) ? ' style="font-weight:700"' : "") + '><span class="abp-time">' + place(x) + ".</span> " + escH(rowText(x)) + " · <strong>" + x.pts + "</strong></div>"; };
+    var row = function (x) { return '<div class="alert-back-play"' + (isMe(x) ? ' style="' + ME_ROW + '"' : "") + '><span class="abp-time">' + place(x) + ".</span> " + escH(rowText(x)) + " · <strong>" + x.pts + "</strong></div>"; };
     var cut = listCut(list.map(function (x) { return x.pts; }), rows);   // v86: ties with the last row shown; dots only for rows left out
     var top = list.slice(0, cut.shown), me = list.filter(isMe)[0];
     var html = '<div class="alert-back-title">' + escH(title) + "</div>" + top.map(row).join("");
@@ -3387,13 +3391,15 @@ function teamStake(t, g) {
           var statLine = typeof fmtAlertStatLine === "function" ? statLineOf(stat.map(function (x) { return [l[x], FEAT_LABEL[x] || x]; })) : "";
           // v29.1: each board says where its counts come from (Basketball-Reference's all-time lists, or our box scores since 1993-94).
           var src = b.from === "ours" ? "since " + (b.since || "1993-94") : "";   // v121: the limit only
-          if (b.caveat) src += (src ? " · " : "") + b.caveat;
+          // v124 (the user, 12/30, of three lines of small print under Wembanyama's 66th 5-block game: "any way to reduce the text";
+          // shown the note moved to the back: "the image suggested changes are good"): a board's standing note sits under its list
+          var foot = function (html) { return html && b.caveat ? html + '<div class="alert-back-play" style="opacity:.8">' + escH(b.caveat) + "</div>" : html; };
           if (res && res.hit && (!b.max || closing)) {
             var standing = !!b.max && live;
             var h = res.hit;
             fire(k, { type: "milestone", icon: (h.record ? "🏆 CAREER FEAT · RECORD" : "📊 CAREER FEAT") + (standing ? " · AS IT STANDS" : ""),
               text: row.name + " (" + team + ") — " + String(h.text).replace(/ \([^()]* is next with [^()]*\)/, "") + (standing && clock ? ", " + clock + " left" : ""), statLine: statLine,   /* v52: who is next is on the board on the back */
-              backHtml: boardBack("📊 " + (b.since ? "Since " + b.since : "All-time") + " · " + b.label, rows, row.name, h.after),
+              backHtml: foot(boardBack("📊 " + (b.since ? "Since " + b.since : "All-time") + " · " + b.label, rows, row.name, h.after)),
               sub: ["Command Center", standing ? "stands only if the game ends here" : "", src].filter(Boolean).join(" · "), live: live, gameId: game.id, gameTag: tag, gameScore: scr });
             state.featHit[k] = 1; delete state.featWarn[k]; delete state.featEnded[k];
             return;
@@ -3406,7 +3412,7 @@ function teamStake(t, g) {
           if (state.featHit[k]) return;
           if (live && per >= 3 && res && res.warn) {
             fire(k, { type: "milestone", icon: "👀 ON THE VERGE", text: row.name + " (" + team + ") — " + R.featWarnText(b, res.warn), statLine: statLine, chase: chaseOf(res.warn.k, res.warn.more, p),
-              backHtml: boardBack("📊 " + (b.since ? "Since " + b.since : "All-time") + " · " + b.label, rows, row.name, res.warn.move.after),
+              backHtml: foot(boardBack("📊 " + (b.since ? "Since " + b.since : "All-time") + " · " + b.label, rows, row.name, res.warn.move.after)),
               sub: "Command Center" + (src ? " · " + src : ""), live: true, gameId: game.id, gameTag: tag, gameScore: scr });
             state.featWarn[k] = 1;
             return;
@@ -3474,7 +3480,7 @@ function teamStake(t, g) {
       if (!Array.isArray(s.list) || !s.list.length || typeof R.listRows !== "function") return undefined;
       var html = '<div class="alert-back-title">' + escH("🏆 " + (s.title || "Longest runs with " + s.label)) + "</div>";
       R.listRows(s.list, who, n1, 10).forEach(function (r) {
-        html += '<div class="alert-back-play"' + (r.me ? ' style="font-weight:700"' : "") + '><span class="abp-time">' + r.rank + ".</span> <strong>" + r.n + "</strong> · " + escH(r.name) + (r.years ? " " + escH(r.years) : "") + (r.me ? " · tonight" : "") + "</div>";
+        html += '<div class="alert-back-play"' + (r.me ? ' style="' + ME_ROW + '"' : "") + '><span class="abp-time">' + r.rank + ".</span> <strong>" + r.n + "</strong> · " + escH(r.name) + (r.years ? " " + escH(r.years) : "") + (r.me ? " · tonight" : "") + "</div>";
       });
       return html + '<div class="alert-back-play" style="opacity:.6">' + escH(s.foot || ON_FILE(s)) + "</div>";
     };
@@ -3504,7 +3510,7 @@ function teamStake(t, g) {
       var t0 = r.tests && r.tests.length === 1 && r.tests[0];
       if (!(t0 && t0.k === "pts" && t0.min >= 30) || !Array.isArray(r.games) || !r.games.length) return undefined;
       var md = function (d) { var m = Number(d.slice(5, 7)), day = Number(d.slice(8, 10)), old = Date.now() - Date.parse(d + "T12:00:00Z") > 250 * 864e5; return m + "/" + day + (old ? "/" + d.slice(2, 4) : ""); };
-      var row = function (when, pts, opp, me) { return '<div class="alert-back-play"' + (me ? ' style="font-weight:700"' : "") + '><span class="abp-time">' + escH(when) + "</span> <strong>" + escH(String(pts)) + "</strong> pts" + (opp ? " · " + escH(opp) : "") + "</div>"; };
+      var row = function (when, pts, opp, me) { return '<div class="alert-back-play"' + (me ? ' style="' + ME_ROW + '"' : "") + '><span class="abp-time">' + escH(when) + "</span> <strong>" + escH(String(pts)) + "</strong> pts" + (opp ? " · " + escH(opp) : "") + "</div>"; };
       var G = r.games.slice(0, 9), left = Math.max(0, r.n - G.length);
       return '<div class="alert-back-title">' + escH("🔥 " + more + n + " straight games with " + r.label) + "</div>"
         + row("Tonight", ptsNow, oppNow + (kind === "ends" ? " · the streak ends" : ""), true)
@@ -4143,7 +4149,22 @@ function teamStake(t, g) {
     if (unc) return;        // v82: ALMOST NEVER and the lead cards are the season's numbers
     // v15: a game state with a record someone looked up over many seasons (tonight.json `situations`), once a game.
     var a0 = Number(game.away && game.away.score) || 0, h0 = Number(game.home && game.home.score) || 0;
-    if (live) ((state.tonight && state.tonight.situations) || []).forEach(function (S0) {
+    // v124 (the user, 12/30, of the road-100-before-50 card still live with SAC at 64: "i think the almost never alert got stuck
+    // on active when the kings got to 50"): a situation's card ends when its question is settled (`end` on the situation:
+    // roadAt / homeAt, the two scores it is a race to; final, a record of who won). It happening is said on the card itself.
+    ((state.tonight && state.tonight.situations) || []).forEach(function (S0) {
+      var sk = "cc-sit-" + S0.id + "-" + game.id, E = S0.end || null, subS = "Command Center · looked up " + md(S0.asOf) + "/" + String(S0.asOf).slice(2, 4) + ", not counted since";
+      if (E && state.keys[sk] && !state.done[sk]) {
+        if (E.roadAt != null && E.homeAt != null && a0 >= E.roadAt && h0 < E.homeAt) {
+          fire(sk, rare({ icon: "🧮 IT HAPPENED", text: sides.away + " reached " + E.roadAt + " with " + sides.home + " at " + h0 + " · before tonight: " + S0.text, statLine: stl([[Math.abs(a0 - h0), "MARGIN"]]), sub: subS }));
+          state.done[sk] = 1; return;
+        }
+        var over = null;
+        if (E.homeAt != null && h0 >= E.homeAt) over = sides.home + " reached " + E.homeAt + " with " + sides.away + " at " + a0 + " · it did not happen";
+        else if (E.final && game.status === "final" && a0 !== h0) { var st0 = state.sitTrail && state.sitTrail[sk], wn = a0 > h0 ? sides.away : sides.home; over = st0 ? st0[0] + (st0[0] === wn ? " won" : " lost") + " after trailing by " + st0[1] + " in overtime" : "final: " + sides.away + " " + a0 + ", " + sides.home + " " + h0; }
+        if (over) { state.done[sk] = 1; endKept(sk, over); return; }
+      }
+      if (!live || state.done[sk]) return;
       var w = S0.when || {}, perEnd = per <= 4 ? per * QTR : 4 * QTR + (per - 4) * 300, left = perEnd - now, m = Math.abs(a0 - h0);
       if (w.ot && per < 5) return;
       if (w.period && per !== w.period) return;
@@ -4153,8 +4174,8 @@ function teamStake(t, g) {
       if (w.homeMax != null && h0 > w.homeMax) return;
       var lead = a0 > h0 ? sides.away : sides.home, trail = a0 > h0 ? sides.home : sides.away;
       var head = w.roadMin != null ? sides.away + " have " + a0 + ", " + sides.home + " have " + h0 : trail + " trail " + lead + " by " + m + (per > 4 ? " in overtime" : " with " + mmss(Math.max(0, left)) + " left in the " + qName(Math.min(per, 4)));
-      fire("cc-sit-" + S0.id + "-" + game.id, rare({ icon: "🧮 ALMOST NEVER", text: head + " · " + S0.text, statLine: stl([[m, "MARGIN"]]),
-        sub: "Command Center · looked up " + md(S0.asOf) + "/" + String(S0.asOf).slice(2, 4) + ", not counted since" }));
+      if (E && E.final && !(state.sitTrail && state.sitTrail[sk])) (state.sitTrail = state.sitTrail || {})[sk] = [trail, m];
+      fire(sk, rare({ icon: "🧮 ALMOST NEVER", text: head + " · " + S0.text, statLine: stl([[m, "MARGIN"]]), sub: subS }));
     });
     // 4. Leads: a big lead with each side's season record at that size (v10: from 20, in steps of 5), and a lead lost.
     var L = F.leads || {};
@@ -4243,27 +4264,36 @@ function teamStake(t, g) {
         }
       }
       var won = side === "away" ? a > h : h > a;
-      if (game.status === "final") try { flowHighCard(game, team, other, won, M[side === "away" ? "home" : "away"] || 0, M[side] || 0, tag, scr); } catch (e) { state.flowHighError = String(e && e.message || e); }
+      if (game.status === "final") try { flowHighCard(game, team, other, won, M[side === "away" ? "home" : "away"] || 0, M[side] || 0, tag, scr, (function (ls) { return (M[ls] || 0) >= LEAD || (M[ls + "4"] || 0) >= LATE_LEAD; })(won ? (side === "away" ? "home" : "away") : side)); } catch (e) { state.flowHighError = String(e && e.message || e); }
       // A lead lost (v17): the game's biggest lead at any time from LEAD, or a lead of LATE_LEAD+ held in the 4th quarter
       // or overtime. "Losing a 15-point lead in the 4th quarter is noteworthy, just not one that was created in the
       // 1st quarter" (the user, 11/16). One card for both.
       var late = M[side + "4"] || 0;
       if (game.status === "final" && !won && (M[side] >= LEAD || late >= LATE_LEAD)) {
-        var bits2 = [];
+        // v124 (the user, 12/30, of "LAC lost a 23-point lead to IND · their 4th lost lead of 20+ this season; IND's 1st comeback
+        // from 20+ down · led by 15 in the 4th quarter: before tonight, teams leading by 15+ in a 4th quarter were 258-4 this
+        // season": "any way to reduce the text"; shown one sentence with the season counts on the back: "the image suggested
+        // changes are good"): the sentence says the lead and one season fact; each side's own counts are on the back.
+        var backL = [], tail = "";
         if (M[side] >= LEAD) {
           var lost = Math.max(LEAD, Math.floor(M[side] / LEAD_STEP) * LEAD_STEP);   // v10: counted at its own size
           var n = sized(team, "blown", lost).length + 1;
-          bits2.push("their " + ord(n) + " lost lead of " + lost + "+ this season" + "; " + other + "'s " + ord(sized(other, "comebacks", lost).length + 1) + " comeback from " + lost + "+ down");
+          backL.push(team + ": " + ord(n) + " lost lead of " + lost + "+ this season");
+          backL.push(other + ": " + ord(sized(other, "comebacks", lost).length + 1) + " comeback from " + lost + "+ down this season");
+          tail = " · their " + ord(n) + " lost lead of " + lost + "+ this season";
         }
         if (late >= LATE_LEAD) {
           var B = F.by10 || {}, lw = 0, ll = 0;
           Object.keys(B).forEach(function (t) { lw += B[t].lateW || 0; ll += (B[t].lateLost || []).length; });
           var mine = ((B[team] && B[team].lateLost) || []).length;
-          bits2.push("led by " + late + " in the 4th quarter" + (lw + ll ? ": before tonight, teams leading by " + LATE_LEAD + "+ in a 4th quarter were " + lw + "-" + ll + " this season" : "") + (mine ? "; " + team + "'s " + ord(mine + 1) + " such loss" : ""));
+          if (lw + ll) tail = " · teams up " + LATE_LEAD + "+ in a 4th quarter were " + lw + "-" + ll + " this season";
+          if (mine) backL.push(team + ": " + ord(mine + 1) + " loss after leading by " + LATE_LEAD + "+ in a 4th quarter this season");
         }
         fire("cc-blown-" + game.id + "-" + team, base({ type: "clutch", icon: late >= LATE_LEAD ? "📉 4TH-QUARTER LEAD LOST" : "📉 LEAD LOST",
-          text: team + " lost a " + M[side] + "-point lead to " + other + " · " + bits2.join(" · "),
-          statLine: late >= LATE_LEAD ? stl([[late, "4TH-QTR LEAD LOST"]]) : stl([[M[side], "LEAD LOST"]]), sub: "Command Center" }));
+          text: team + " lost a " + M[side] + "-point " + (late >= LATE_LEAD && late === M[side] ? "4th-quarter " : "") + "lead to " + other + (late >= LATE_LEAD && late !== M[side] ? ", " + late + " in the 4th" : "") + tail,
+          statLine: late >= LATE_LEAD ? stl([[M[side], "LEAD LOST"], [late, "IN THE 4TH"]]) : stl([[M[side], "LEAD LOST"]]),
+          backHtml: backL.length ? '<div class="alert-back-title">' + escH("📉 Leads lost and comebacks this season") + "</div>" + backL.map(function (x) { return '<div class="alert-back-play">' + escH(x) + "</div>"; }).join("") : undefined,
+          sub: "Command Center" }));
       }
       keepLeads();   // v111: with the lead card's state as it now stands
       // v78: the slipping-lead card at the final
@@ -4326,7 +4356,7 @@ function teamStake(t, g) {
     var title = "📅 This season · " + (st === "margin" ? "biggest wins" : best + " " + SM_STAT[st] + " by a team in a game");
     var html = '<div class="alert-back-title">' + escH(title) + "</div>" + rows.map(function (x) {
       var when = x.tonight ? (x.me && !fin ? "tonight, still playing" : "tonight") : mdy(x.d);
-      return '<div class="alert-back-play"' + (x.me ? ' style="font-weight:700"' : "") + '><span class="abp-time">' + place(x) + ".</span> " + escH(x.team + (x.opp ? " vs " + x.opp : "") + " " + when) + " · <strong>" + escH(smShow(st, x.v)) + "</strong></div>";
+      return '<div class="alert-back-play"' + (x.me ? ' style="' + ME_ROW + '"' : "") + '><span class="abp-time">' + place(x) + ".</span> " + escH(x.team + (x.opp ? " vs " + x.opp : "") + " " + when) + " · <strong>" + escH(smShow(st, x.v)) + "</strong></div>";
     }).join("");
     return html + '<div class="alert-back-play" style="opacity:.75">' + escH("Through " + mdy(D.through) + " and tonight's finals") + "</div>";
   }
@@ -4539,10 +4569,14 @@ function teamStake(t, g) {
   }
   // v63: tonight's result makes a team's Game Flow count the NBA high, or ties it (the build's lines: src/situations/flowleaders.js)
   var FLOW_HIGH = {
-    comeback10: { min: 3, what: "win this season after trailing by double digits", did: function (opp, m) { return "won after trailing " + opp + " by " + m; } },
-    blown10: { min: 3, what: "loss this season after leading by double digits", did: function (opp, m) { return "lost after leading " + opp + " by " + m; } },
+    comeback10: { min: 3, short: "win after trailing by 10+", what: "win this season after trailing by double digits", did: function (opp, m) { return "won after trailing " + opp + " by " + m; } },
+    blown10: { min: 3, short: "loss after leading by 10+", what: "loss this season after leading by double digits", did: function (opp, m) { return "lost after leading " + opp + " by " + m; } },
   };
-  function flowHighCard(game, team, other, won, down, lead, tag, scr) {
+  // v124 (the user, 12/30, of "LAC lost after leading IND by 23: its 11th loss this season after leading by double digits, the
+  // most in the NBA (next: CHA, 9), tying DAL (2017-18) for the most through 32 games since 1996-97" under the lead-lost card
+  // of the same game: "any way to reduce the text"; "the image suggested changes are good"): shorter words, and when the
+  // game's lead-lost card says the game (`told`) this card does not say it again.
+  function flowHighCard(game, team, other, won, down, lead, tag, scr, told) {
     var LT = (state.flow && state.flow.leadTable) || [];
     var row = LT.find(function (t) { return t.tri === team; });
     if (!row) return;
@@ -4575,14 +4609,14 @@ function teamStake(t, g) {
     var tied = others.filter(function (t) { return cnt(t) === n; }).map(function (t) { return t.tri; }).sort();
     var next = others.reduce(function (m, t) { return cnt(t) < n ? Math.max(m, cnt(t)) : m; }, 0);
     var nextT = others.filter(function (t) { return next && cnt(t) === next; }).map(function (t) { return t.tri; }).sort();
-    var where = tied.length ? "tied with " + tied.join(", ") + " for the most in the NBA" : "the most in the NBA" + (next ? " (next: " + nextT.join(", ") + ", " + next + ")" : "");
+    var where = tied.length ? "tied with " + tied.join(", ") + " for the most in the NBA" : "the most in the NBA" + (next ? " (" + nextT.join(", ") + " " + next + ")" : "");
     // where it stands since 1996-97: the most through this many games
     var HI = state.flowHist && state.flowHist[key], gp = (row.gp || 0) + (counted ? 0 : 1), b = HI && HI.byGame && HI.byGame[gp - 1], hist = "";
-    if (b && n > b[0]) hist = ", the most through " + gp + " games since " + state.flowHist.since + " (was " + b[0] + ", " + b[1] + " " + b[2] + ")";
-    else if (b && n === b[0]) hist = ", tying " + b[1] + " (" + b[2] + ") for the most through " + gp + " games since " + state.flowHist.since;
+    if (b && n > b[0]) hist = " · the most through " + gp + " games since " + state.flowHist.since + " (was " + b[0] + ", " + b[1] + " " + b[2] + ")";
+    else if (b && n === b[0]) hist = " · ties " + b[2] + " " + b[1] + " for the most through " + gp + " games since " + state.flowHist.since;
     fire("cc-flowhigh-" + game.id + "-" + team + "-" + key, {
       type: "milestone", icon: (key === "comeback10" ? "🏆 " : "📉 ") + (tied.length ? "TIES NBA HIGH" : "NBA HIGH"), stage: "count " + n,   // v113: as the top-duo card
-      text: team + " " + C.did(other, key === "comeback10" ? down : lead) + ": its " + ord(n) + " " + C.what + ", " + where + hist,
+      text: (told ? team + "'s " : team + " " + C.did(other, key === "comeback10" ? down : lead) + ": its ") + ord(n) + " " + C.short + ", " + where + hist,
       statLine: typeof fmtAlertStatLine === "function" ? statLineOf([[n, key === "comeback10" ? "WINS FROM 10+ DOWN" : "LOSSES AFTER LEADING BY 10+"]]) : "",
       sub: "Command Center",
       live: false, gameId: game.id, gameTag: tag, gameScore: scr,
@@ -5127,7 +5161,7 @@ function teamStake(t, g) {
     var board = function (title, rows) {
       if (!Array.isArray(rows) || !rows.length) return "";
       return '<div class="alert-back-title">' + escH(title) + "</div>" + rows.map(function (r) {
-        return '<div class="alert-back-play"' + (r[4] ? ' style="font-weight:700"' : "") + '><span class="abp-time">' + r[0] + ".</span> " + escH(r[1]) + " · <strong>" + escH(String(r[2])) + "</strong>" + (r[4] ? " (if tonight)" : r[3] ? " (" + String(r[3]).slice(0, 4) + ")" : "") + "</div>";
+        return '<div class="alert-back-play"' + (r[4] ? ' style="' + ME_ROW + '"' : "") + '><span class="abp-time">' + r[0] + ".</span> " + escH(r[1]) + " · <strong>" + escH(String(r[2])) + "</strong>" + (r[4] ? " (if tonight)" : r[3] ? " (" + String(r[3]).slice(0, 4) + ")" : "") + "</div>";
       }).join("");
     };
     var back = (g ? board("⏱️ Fewest games to " + what + " · since " + p.from, g.rows) : "") + (a ? board("🎂 Youngest to " + what + " · since " + p.from, a.rows) : "");

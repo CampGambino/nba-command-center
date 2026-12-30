@@ -4041,7 +4041,7 @@ await bridgeChecks(ok, root);
       "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
       JSON.stringify(res));
     // the running version, moved with each bridge release (v80: 0.303.0)
-    ok(/var VERSION = 123;/.test(br) && /\{"version": 123\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+    ok(/var VERSION = 124;/.test(br) && /\{"version": 124\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
       && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
       "bridge v68: every data download keeps the copy read before when it fails (14 files), and no rotation card is made or ended for a game with no play list");
   }
@@ -11296,6 +11296,17 @@ await bridgeChecks(ok, root);
     ok(/are 1-182 over the last 30 seasons/.test(sits["ot-down-10"].text) && sits["ot-down-10"].asOf >= "2026-12-28" && /one game of about 38,500 since 1996-97/.test(sits["road-100-before-50"].text) && sits["road-100-before-50"].asOf >= "2026-12-29",
       "looked-up game states (0.370.161; \"why has it not been updated\"): teams down 10+ in overtime are 1-182 and the road-100-before-50 game is still the only one, both counted through late December 2026",
       JSON.stringify([sits["ot-down-10"].text, sits["ot-down-10"].asOf, sits["road-100-before-50"].text, sits["road-100-before-50"].asOf]));
+  }
+  {
+    // bridge v124 (the user, 12/30: "I need a differentiator for the player for whom the card is about"; "any way to reduce the text
+    // in image 1 and 3 and similar posts?"; shown each change: "the image suggested changes are good")
+    const B = fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8"), seed = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "seeded-lists.json"), "utf8")).situations;
+    ok((B.match(/font-weight:700/g) || []).length === 1 && (B.match(/' \+ ME_ROW \+ '/g) || []).length === 10 && /var ME_ROW = "font-weight:700;color:#f2c14e;/.test(B)
+      && !/src \+= \(src \? " · " : ""\) \+ b\.caveat/.test(B) && (B.match(/backHtml: foot\(boardBack\(/g) || []).length === 2
+      && seed.find((x) => x.id === "road-100-before-50").end.homeAt === 50 && seed.find((x) => x.id === "ot-down-10").end.final === true
+      && /\(\{ id, when, end, text, asOf \}\)/.test(fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8")),
+      "bridge v124: his row on a card's back has one style in all ten places (gold, a bar, a band), a feat board's standing note is on the back and not in the small print, and each looked-up situation says what settles it, passed through by the build",
+      "");
   }
   const sp = fs.readFileSync(path.join(root, "src", "situations", "splits.js"), "utf8");
   ok(/const down = ptsDown \|\| \(fgDown && wp <= bp\), up = ptsUp \|\| \(fgUp && wp >= bp\);/.test(sp) && /wr <= rate - SPLITS\.bigFg/.test(sp) && !/thDown/.test(sp),

@@ -1130,7 +1130,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
     Object.assign(gD, { away: { ...gD.away, score: 97 } }); tD.ctx.runAlertChecks(); await flush();      // 7 below what was seen: not read
     Object.assign(gD, { status: "final", clock: "0:00", away: { ...gD.away, score: 108 }, home: { ...gD.home, score: 111 } }); tD.ctx.runAlertChecks(); await flush();
     const real = tD.cards.get("cc-blown-gD-ORL");
-    ok(real && /^ORL lost a 16-point lead to CLE · /.test(real.text) && /led by 16 in the 4th quarter/.test(real.text) && !tD.cards.get("cc-blown-gD-CLE"),
+    ok(real && /^ORL lost a 16-point 4th-quarter lead to CLE/.test(real.text) && !tD.cards.get("cc-blown-gD-CLE"),
       "bridge v67: a score that goes down by 7 is skipped and the lead seen before it stands; a real 16-point 4th-quarter lead lost still gets its card", real && real.text);
     const gT = mk("gT", { period: 1, clock: "9:00", away: { tricode: "ORL", score: 9, linescores: [] }, home: { tricode: "CLE", score: 0, linescores: [] } }), tT = run({ games: [gT] }); await flush(); tT.ctx.runAlertChecks(); await flush();
     Object.assign(gT, { status: "final", period: 4, clock: "0:00", away: { ...gT.away, score: 99 }, home: { ...gT.home, score: 120 } }); tT.ctx.runAlertChecks(); await flush();
@@ -1144,7 +1144,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const L0 = lowered(0); await flush(); L0.t.ctx.runAlertChecks(); await flush();
     Object.assign(L0.g, { away: { ...L0.g.away, score: 109 } }); L0.t.ctx.runAlertChecks(); await flush();   // a real 17-point lead (109-92)
     Object.assign(L0.g, { status: "final", clock: "0:00", away: { ...L0.g.away, score: 110 }, home: { ...L0.g.home, score: 111 } }); L0.t.ctx.runAlertChecks(); await flush();
-    ok(![...L5.t.cards.keys()].some((k) => /^cc-blown-/.test(k)) && /^ORL lost a 17-point lead to CLE · /.test((L0.t.cards.get("cc-blown-gL0-ORL") || {}).text || ""),
+    ok(![...L5.t.cards.keys()].some((k) => /^cc-blown-/.test(k)) && /^ORL lost a 17-point 4th-quarter lead to CLE/.test((L0.t.cards.get("cc-blown-gL0-ORL") || {}).text || ""),
       "bridge v68: a read in which a side has fewer points than it has already shown doesn't set the biggest lead (a 12-point lead read as 17 for one update is not 'ORL lost a 17-point lead'); a real 17-point lead lost still gets its card",
       JSON.stringify([[...L5.t.cards.keys()], (L0.t.cards.get("cc-blown-gL0-ORL") || {}).text]));
   }
@@ -1159,7 +1159,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
   Object.assign(g5, { status: "final", period: 4, away: { ...g5.away, score: 100 }, home: { ...g5.home, score: 104 } });
   g5.boxscore.home.push(qp("61", { name: "Third Half", pf: 6, pts: 8, min: 20 }));
   t6.ctx.runAlertChecks(); await flush();
-  ok(c6("cc-blown-g5-GSW") && c6("cc-blown-g5-GSW").text === "GSW lost a 20-point lead to HOU · their 2nd lost lead of 20+ this season; HOU's 1st comeback from 20+ down" && c6("cc-fo-61-g5") && /fouled out · his first foul-out this season/.test(c6("cc-fo-61-g5").text),
+  ok(c6("cc-blown-g5-GSW") && c6("cc-blown-g5-GSW").text === "GSW lost a 20-point lead to HOU · their 2nd lost lead of 20+ this season" && /GSW: 2nd lost lead of 20\+ this season<\/div><div class="alert-back-play">HOU: 1st comeback from 20\+ down this season/.test(c6("cc-blown-g5-GSW").backHtml) /* v124: the other side's count is on the back */ && c6("cc-fo-61-g5") && /fouled out · his first foul-out this season/.test(c6("cc-fo-61-g5").text),
     "bridge v5/v10: at the final, a lead lost, counted at its own size (from the biggest lead seen), and a foul-out", [c6("cc-blown-g5-GSW"), c6("cc-fo-61-g5")].map((c) => c && c.text).join(" | "));
   // Not out for the 3rd: a starter who opens the 3rd in 10 of 10 starts, 1:00 into it.
   const g6 = { id: "g6", status: "live", period: 3, clock: "11:00", away: { tricode: "GS", score: 50, linescores: [] }, home: { tricode: "HOU", score: 52, linescores: [] }, plays: [{ badge: "fg", playerId: "40", qtr: "Q3", clock: "11:40" }],
@@ -1240,6 +1240,30 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const sit = tO.cards.get("cc-sit-ot-down-10-go");
     ok(![...tB.cards.keys()].some((k) => /^cc-iron/.test(k)) && sit && sit.icon === "🧮 ALMOST NEVER" && sit.text === "HOU trail GSW by 11 in overtime · teams down 10+ in overtime are 1-180 over the last 29 seasons" && sit.sub === "Command Center · looked up 3/26/26, not counted since" && !tO.cards.get("cc-sit-ot-down-10-gc"),
       "bridge v15: no play-by-play substitutions, no iron-man card; a team down 10+ in overtime gets the looked-up record (not at 8 down)", sit && sit.text + " // " + sit.sub);
+    // v124 (the user, 12/30, of "PHI have 91, SAC have 48 · one game of 37,964 … has had the road team score 100 before the home
+    // team had 50" still live with Sacramento at 64: "i think the almost never alert got stuck on active when the kings got to 50")
+    {
+      const road = { id: "road-100-before-50", when: { roadMin: 90, homeMax: 49 }, end: { roadAt: 100, homeAt: 50 }, text: "one game of about 38,500 since 1996-97 has had the road team score 100 before the home team had 50", asOf: "2026-12-29" };
+      tonightData.situations = [road, { id: "ot-down-10", when: { ot: true, minDown: 10 }, end: { final: true }, text: "teams down 10+ in overtime are 1-182 over the last 30 seasons", asOf: "2026-12-28" }];
+      const gA = mk({ id: "gra", period: 3, clock: "2:48", away: { tricode: "PHI", score: 91, linescores: [] }, home: { tricode: "SAC", score: 48, linescores: [] } });
+      const gB = mk({ id: "grb", period: 3, clock: "2:48", away: { tricode: "PHI", score: 91, linescores: [] }, home: { tricode: "SAC", score: 48, linescores: [] } });
+      const gO = mk({ id: "gro", period: 5, clock: "2:00", away: { tricode: "GS", score: 120, linescores: [] }, home: { tricode: "HOU", score: 109, linescores: [] } });
+      const tR = run({ games: [gA, gB, gO], date: "20261109", extra: { computeOnCourt: () => court } }); await flush(); tR.ctx.runAlertChecks(); await flush();
+      const up = ["gra", "grb"].map((g) => tR.cards.get("cc-sit-road-100-before-50-" + g)), upText = up[0]?.text, live0 = up.every((c) => c && !c.ended);
+      gA.home.score = 50; gA.clock = "2:26";                      // Sacramento gets to 50 first: settled, it did not happen
+      gB.away.score = 100; gB.clock = "0:30";                     // the other game: Philadelphia gets to 100 with Sacramento at 48
+      Object.assign(gO, { status: "final", clock: "0:00" }); gO.home.score = 112;   // Houston, down 11 in overtime, loses
+      tR.ctx.runAlertChecks(); await flush(); tR.ctx.runAlertChecks(); await flush();
+      const no = tR.cards.get("cc-sit-road-100-before-50-gra"), yes = tR.cards.get("cc-sit-road-100-before-50-grb"), otEnd = tR.cards.get("cc-sit-ot-down-10-gro");
+      gA.home.score = 64; gA.away.score = 115; tR.ctx.runAlertChecks(); await flush();
+      const noLater = tR.cards.get("cc-sit-road-100-before-50-gra");
+      delete tonightData.situations;
+      ok(live0 && upText === "PHI have 91, SAC have 48 · " + road.text && no.ended === true && no.text === "SAC reached 50 with PHI at 91 · it did not happen" && noLater.text === no.text
+        && yes.icon === "🧮 IT HAPPENED" && !yes.ended && yes.text === "PHI reached 100 with SAC at 48 · before tonight: " + road.text
+        && otEnd.ended === true && otEnd.text === "HOU lost after trailing by 11 in overtime",
+        "bridge v124: an ALMOST NEVER card ends when its question is settled: the home team gets to 50 first (it did not happen), a team down 10+ in overtime at the final (lost); the road team getting to 100 first changes the card to IT HAPPENED; nothing later rewrites an ended one",
+        JSON.stringify({ live0, upText, no, yes: yes && [yes.icon, yes.text, yes.ended], otEnd, noLater: noLater && noLater.text }));
+    }
     flowData = null;
   }
   // v8 (0.72.2; the user, 11/15: Josh Green, 4 starts in 11 games, carded for a 4th foul off the bench): foul trouble only
@@ -1287,7 +1311,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
     ok(own && own.text === "P80 (GSW) — 19 points in the 4th quarter: the 5th-most in a quarter this season" && own.type === "milestone" /* v60 */
       && /tied for the 3rd-most in a quarter this season/.test(other?.text || "")
       && /This season · points in a quarter/.test(own.backHtml) && /P81 \(LAL\) · 1st vs ATL tonight · <strong>20<\/strong>/.test(own.backHtml)
-      && /font-weight:700"><span class="abp-time">5\.<\/span> P80 \(GSW\) · 4th vs HOU tonight · <strong>19/.test(own.backHtml) && (own.backHtml.match(/alert-back-play/g) || []).length === 11 && /opacity:\.6">and 3 more at 16<\/div>$/.test(own.backHtml) /* v86: the rows level with the 10th are counted, not dropped */,
+      && /font-weight:700[^"]*"><span class="abp-time">5\.<\/span> P80 \(GSW\) · 4th vs HOU tonight · <strong>19/.test(own.backHtml) && (own.backHtml.match(/alert-back-play/g) || []).length === 11 && /opacity:\.6">and 3 more at 16<\/div>$/.test(own.backHtml) /* v86: the rows level with the 10th are counted, not dropped */,
       "bridge v9 (0.72.3): a season-best quarter flips to the season's list (10 rows, his in bold), and a 20-point quarter in another game tonight counts in the list and in his place", [own && own.text, other && other.text, own && own.backHtml].join(" | "));
     // NBA Live's own card for the quarter, fired from its checks: it carries the season place; no second card.
     const G2 = mk(); let nbaLive = true;
@@ -1842,7 +1866,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
       const made = [C("701"), C("702")].map((x) => x && x.text);
       watch.teams.pop();
       ok(near[0]?.text === "Vic Tor (NYK) — nearing 5,000 points career · would be the 5th-fewest games since 1996-97 (205, with Kevin Durant)"
-        && /Fewest games to 5,000 points · since 1996-97/.test(near[0].back) && /font-weight:700"><span class="abp-time">5\.<\/span> Vic Tor · <strong>205<\/strong> \(if tonight\)/.test(near[0].back) && /Kevin Durant · <strong>205<\/strong> \(2010\)/.test(near[0].back) && !/Youngest/.test(near[0].back)
+        && /Fewest games to 5,000 points · since 1996-97/.test(near[0].back) && /font-weight:700[^"]*"><span class="abp-time">5\.<\/span> Vic Tor · <strong>205<\/strong> \(if tonight\)/.test(near[0].back) && /Kevin Durant · <strong>205<\/strong> \(2010\)/.test(near[0].back) && !/Youngest/.test(near[0].back)
         && near[1]?.text === "Coop Er (NYK) — nearing 1,500 points career · would be the 2nd-youngest since 1996-97 (19y 304d)" && /Youngest to 1,500 points/.test(near[1].back) && !/Fewest games/.test(near[1].back)
         && near[2]?.text === "Back Only (NYK) — nearing 3,000 points career" && /Fewest games to 3,000 points/.test(near[2].back || "")
         && near[3]?.text === "Later On (NYK) — nearing 2,000 points career" && !near[3].back
@@ -2088,7 +2112,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 123,
+        && r.ctx.CC_BRIDGE.version === 124,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }
@@ -2125,7 +2149,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
       const det = { id: "gF2", status: "final", period: 4, clock: "0:00", away: { tricode: "GSW", score: 100, linescores: [30, 25, 25, 20], biggestLead: 12 }, home: { tricode: "DET", score: 104, linescores: [20, 25, 29, 30], biggestLead: 5 }, plays: [], boxscore: { away: [], home: [] } };
       const r2 = run({ games: [fin()[0], det] }); await flush(); r2.ctx.runAlertChecks(); await flush(); r2.ctx.runAlertChecks(); await flush();
       const a2 = r2.cards.get("cc-flowhigh-gF-ATL-comeback10"), d2 = r2.cards.get("cc-flowhigh-gF2-DET-comeback10");
-      ok(a2 && a2.icon === "🏆 TIES NBA HIGH" && /its 8th win this season after trailing by double digits, tied with DET for the most in the NBA/.test(a2.text)
+      ok(a2 && a2.icon === "🏆 TIES NBA HIGH" && /its 8th win after trailing by 10\+, tied with DET for the most in the NBA/.test(a2.text)
         && d2 && d2.icon === "🏆 TIES NBA HIGH" && /tied with ATL for the most in the NBA/.test(d2.text),
         "bridge v110: the NBA-high card for wins from 10 down (and losses after leading by 10) counts tonight's other finals: two teams reaching 8 on one night are tied, neither is \"the most in the NBA (next: …, 7)\"",
         JSON.stringify({ a2: a2 && [a2.icon, a2.text], d2: d2 && [d2.icon, d2.text] }));
@@ -2157,8 +2181,8 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const r3 = run({ games: fin() }); await flush(); r3.ctx.runAlertChecks(); await flush();
     flowData = null; flowHistData = null;
     ok(atl && atl.icon === "🏆 NBA HIGH" && atl.type === "milestone"
-      && atl.text === "ATL won after trailing PHI by 13: its 8th win this season after trailing by double digits, the most in the NBA (next: DET, PHI, 7), tying PHX (2002-03) for the most through 22 games since 1996-97"
-      && phi && phi.icon === "📉 TIES NBA HIGH" && phi.text === "PHI lost after leading ATL by 13: its 5th loss this season after leading by double digits, tied with GSW for the most in the NBA"
+      && atl.text === "ATL won after trailing PHI by 13: its 8th win after trailing by 10+, the most in the NBA (DET, PHI 7) · ties 2002-03 PHX for the most through 22 games since 1996-97" /* v124: shorter words */
+      && phi && phi.icon === "📉 TIES NBA HIGH" && phi.text === "PHI lost after leading ATL by 13: its 5th loss after leading by 10+, tied with GSW for the most in the NBA"
       && !r2.cards.get("cc-flowhigh-gF-ATL-comeback10") && !r3.cards.get("cc-flowhigh-gF-ATL-comeback10"),
       "bridge v63 (0.249.0): a win after trailing by 10+ that makes the NBA high gets a card at the final, with where it stands since 1996-97, and a loss after leading by 10+ that ties it; not from 9 down, not below the high",
       JSON.stringify({ atl, phi, r2: [...r2.cards.keys()], r3: [...r3.cards.keys()] }));
@@ -2316,7 +2340,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
     };
     const cup = { counted: await cupRun(), semi: await cupRun(undefined, "sf"), flag: await cupRun(false), final: await cupRun(undefined, "final") };
     teamLiveData = null;
-    const backRows = (html) => [...String(html || "").matchAll(/<div class="alert-back-play"( style="font-weight:700")?><span class="abp-time">(\d+)\.<\/span> ([^<]+) · <strong>([^<]+)<\/strong>/g)].map((m) => `${m[2]}. ${m[3]} · ${m[4]}${m[1] ? " *" : ""}`);
+    const backRows = (html) => [...String(html || "").matchAll(/<div class="alert-back-play"( style="font-weight:700[^"]*")?><span class="abp-time">(\d+)\.<\/span> ([^<]+) · <strong>([^<]+)<\/strong>/g)].map((m) => `${m[2]}. ${m[3]} · ${m[4]}${m[1] ? " *" : ""}`);
     // v81: a count already past the mark is said as done under the final's own heading; a margin, which the last two minutes can undo, stays "on track"
     ok(live.pts && live.pts.icon === "📊 MOST THIS SEASON" && live.pts.text === "LAL — 152 points with 2:00 left: already the most points by any team this season (was 151, DEN 11/1 vs CHI)" && !live.old
       && live.margin && live.margin.icon === "👀 ON TRACK: BIGGEST WIN THIS SEASON" && live.margin.text === "LAL — 52-point win with 2:00 left: the biggest win by any team this season is 51 (GSW 11/3 vs NOP)" && !live.ast
@@ -2422,7 +2446,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         const g = { id: "gT" + reb, status: "live", period: 3, clock: "6:00", away: { tricode: "DAL", score: 60, linescores: [] }, home: { tricode: "PHI", score: 58, linescores: [] }, plays: [], boxscore: { away: [pl("711", { name: "Teen Man", reb })], home: [] } };
         const R = run({ games: [g] }); await flush(); R.ctx.runAlertChecks(); await flush(); watch.teams.length = keep;
         return [...R.cards.values()].find((c) => /Teen Man/.test(c.text)); };
-      const rowsOf = (c) => [...String(c?.backHtml || "").matchAll(/<div class="alert-back-play"( style="font-weight:700")?><span class="abp-time">([^<]*)<\/span> ([^·]*) · <strong>([^<]*)<\/strong>/g)].map((m) => `${m[2]} ${m[3]} ${m[4]}${m[1] ? " *" : ""}`);
+      const rowsOf = (c) => [...String(c?.backHtml || "").matchAll(/<div class="alert-back-play"( style="font-weight:700[^"]*")?><span class="abp-time">([^<]*)<\/span> ([^·]*) · <strong>([^<]*)<\/strong>/g)].map((m) => `${m[2]} ${m[3]} ${m[4]}${m[1] ? " *" : ""}`);
       const chase = await card(3), passed = await card(13), top = await card(40), none = await card(3, { board: undefined }), whole = await card(13, { board: { from: 1, me: 2, rows } });
       ok(chase && /^🎯 PASSING/.test(chase.icon) && /<div class="alert-back-title">📜 NBA history · rebounds by a teen · as printed in DAL's notes<\/div>/.test(chase.backHtml)
         && JSON.stringify(rowsOf(chase)) === JSON.stringify(["21. Andrew Bynum 1,320", "22. Lebron James 1,296", "23. Teen Man 1,293 *", "24. Other Teen 1,201"])
