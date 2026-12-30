@@ -310,22 +310,27 @@ export function rankClaims(text, who = "team") {
   return out;
 }
 const shown = (mode, v) => (mode === "pct" ? Math.round(v * 1000) / 1000 : mode === "pg" ? Math.round(v * 10) / 10 : Math.round(v));
+// 0.370.163: a number that prints the same as the one it is set against is said one place finer (.3278 to .3282, 46.32 to 46.29)
+export const rankSayBy = (mode, v, vs) => (vs != null && rankSay(mode, v) === rankSay(mode, vs) && v !== vs ? (mode === "pct" ? v.toFixed(4).replace(/^0/, "") : mode === "pg" ? v.toFixed(2) : String(v)) : rankSay(mode, v));
 export const rankSay = (mode, v) => (mode === "pct" ? v.toFixed(3).replace(/^0/, "") : mode === "pg" ? v.toFixed(1) : String(v));
 /**
- * A team's place in the league in one of RANK_TEAM's stats, by the number as it prints (.328, 117.4, 255), so two teams the
- * notes would print alike share the place. -> { rank, shared, value, ahead: [{ team, value }], level: [team] } or null.
+ * A team's place in the league in one of RANK_TEAM's stats. Until 0.370.163 by the number as it prints (.328, 117.4, 255), so two
+ * teams the notes would print alike shared the place; now by the unrounded number, with the printed one said. -> { rank, shared, value, ahead: [{ team, value }], level: [team] } or null.
  */
 export function teamRank(league, team, stat, mode) {
   const row = RANK_TEAM.find((r) => r[0] === stat), T = league?.teams || {};
   if (!row || !T[team] || !T[team].gp) return null;
-  const val = (x) => { const v = row[4](x, mode === "tot"); return v == null || !Number.isFinite(v) ? null : shown(mode, v); };
+  // 0.370.163 (the 12/30 home page review, finding 4: "the box scores have NOP tied for 3rd in steals a game at 9.5" when DAL
+  // was 9.516 and NOP 9.500): places are decided on the unrounded numbers; the number said is the one as it prints
+  const raw = (x) => { const v = row[4](x, mode === "tot"); return v == null || !Number.isFinite(v) ? null : v; };
   if (stat.startsWith("opp") && stat !== "opppts" && Object.values(T).some((x) => x.oppKnown !== x.gp)) return null;   // an opponent's box not on file
-  const mine = val(T[team]);
+  const mine = raw(T[team]);
   if (mine == null) return null;
-  const others = Object.entries(T).filter(([t, x]) => t !== team && x.gp > 0).map(([t, x]) => ({ team: t, value: val(x) })).filter((x) => x.value != null);
-  const better = (v) => (row[3] === "low" ? v < mine : v > mine);
-  const ahead = others.filter((x) => better(x.value)).sort((a, b) => (row[3] === "low" ? a.value - b.value : b.value - a.value));
-  return { rank: ahead.length + 1, shared: 1 + others.filter((x) => x.value === mine).length, value: mine, ahead, level: others.filter((x) => x.value === mine).map((x) => x.team), label: row[5] };
+  const same = (v) => Math.abs(v - mine) < 1e-9;
+  const others = Object.entries(T).filter(([t, x]) => t !== team && x.gp > 0).map(([t, x]) => ({ team: t, raw: raw(x) })).filter((x) => x.raw != null).map((x) => ({ team: x.team, value: shown(mode, x.raw), raw: x.raw }));
+  const better = (v) => !same(v) && (row[3] === "low" ? v < mine : v > mine);
+  const ahead = others.filter((x) => better(x.raw)).sort((a, b) => (row[3] === "low" ? a.raw - b.raw : b.raw - a.raw)).map(({ team: t, value, raw: rv }) => ({ team: t, value, raw: rv }));
+  return { rank: ahead.length + 1, shared: 1 + others.filter((x) => same(x.raw)).length, value: shown(mode, mine), raw: mine, ahead, level: others.filter((x) => same(x.raw)).map((x) => x.team), label: row[5] };
 }
 /**
  * 0.333.7 (the 12/14/26 review, finding 7; his rulings of 12/4: "we have the more accurate data … display the correct
@@ -616,10 +621,10 @@ export function pctRankAt(league, id, stat, floor) {
   if (!row || !me || !floor) return null;
   const on = (p) => (p[floor.attKey] || 0) >= floor.att && (p.gp || 0) >= (floor.gp || 0) && row[4](p) != null;
   if (!on(me)) return null;
-  const val = (p) => shown("pct", row[4](p)), mine = val(me);
-  const others = Object.entries(P).filter(([x, p]) => x !== String(id) && on(p)).map(([, p]) => ({ name: p.name, value: val(p) }));
-  const ahead = others.filter((x) => x.value > mine).sort((a, b) => b.value - a.value);
-  return { rank: ahead.length + 1, shared: 1 + others.filter((x) => x.value === mine).length, value: mine, ahead, level: others.filter((x) => x.value === mine).map((x) => x.name), label: row[5] };
+  const mine = row[4](me), same = (v) => Math.abs(v - mine) < 1e-9;   // 0.370.163: unrounded, as teamRank
+  const others = Object.entries(P).filter(([x, p]) => x !== String(id) && on(p)).map(([, p]) => ({ name: p.name, raw: row[4](p) }));
+  const ahead = others.filter((x) => x.raw > mine && !same(x.raw)).sort((a, b) => b.raw - a.raw).map((x) => ({ name: x.name, value: shown("pct", x.raw), raw: x.raw }));
+  return { rank: ahead.length + 1, shared: 1 + others.filter((x) => same(x.raw)).length, value: shown("pct", mine), raw: mine, ahead, level: others.filter((x) => same(x.raw)).map((x) => x.name), label: row[5] };
 }
 /**
  * 0.340.0 (the 12/15/26 review, finding 11: "Denver is 16-2 all-time when Murray tallied that many threes or more", the number
@@ -645,10 +650,10 @@ export function pctRank(league, id, stat) {
   if (!row || !me) return null;
   const on = (p) => G[p.team] > 0 && (p[row[6]] || 0) >= (PCT_FLOOR[stat] / 82) * G[p.team] && row[4](p) != null;
   if (!on(me)) return null;
-  const val = (p) => shown("pct", row[4](p)), mine = val(me);
-  const others = Object.entries(P).filter(([x, p]) => x !== String(id) && on(p)).map(([, p]) => ({ name: p.name, value: val(p) }));
-  const ahead = others.filter((x) => x.value > mine).sort((a, b) => b.value - a.value);
-  return { rank: ahead.length + 1, shared: 1 + others.filter((x) => x.value === mine).length, value: mine, ahead, level: others.filter((x) => x.value === mine).map((x) => x.name), label: row[5] };
+  const mine = row[4](me), same = (v) => Math.abs(v - mine) < 1e-9;   // 0.370.163: unrounded, as teamRank
+  const others = Object.entries(P).filter(([x, p]) => x !== String(id) && on(p)).map(([, p]) => ({ name: p.name, raw: row[4](p) }));
+  const ahead = others.filter((x) => x.raw > mine && !same(x.raw)).sort((a, b) => b.raw - a.raw).map((x) => ({ name: x.name, value: shown("pct", x.raw), raw: x.raw }));
+  return { rank: ahead.length + 1, shared: 1 + others.filter((x) => same(x.raw)).length, value: shown("pct", mine), raw: mine, ahead, level: others.filter((x) => same(x.raw)).map((x) => x.name), label: row[5] };
 }
 
 /**

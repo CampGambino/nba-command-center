@@ -45,10 +45,12 @@ export function edgeLabel(ea, eb, k) {
   return `${goodA ? "Strength" : "Weakness"} meets ${goodB ? "strength" : "weakness"}`;
 }
 export function placeAt(rows, tri) {
-  const shown = (v) => Math.round(v * 10) / 10, me = rows.find(([t]) => t === tri);
+  // 0.370.163 (the 12/30 home page review, finding 6: "the Pelicans allow 46.3 (tied for 2nd-most)" at 46.32 to MIL's 46.29; and
+  // 12/28 #7, 12/29 #4): a tie is the same number unrounded (TOR and DET's 1,147 in 28 games), not the same number as it prints
+  const me = rows.find(([t]) => t === tri);
   if (!me) return null;
-  const v = shown(me[1]), above = rows.filter(([, x]) => shown(x) > v).length, below = rows.filter(([, x]) => shown(x) < v).length;
-  return { rank: above + 1, low: below + 1, shared: rows.filter(([, x]) => shown(x) === v).length, of: rows.length, v: me[1] };
+  const v = me[1], same = (x) => Math.abs(x - v) < 1e-9, above = rows.filter(([, x]) => x > v && !same(x)).length, below = rows.filter(([, x]) => x < v && !same(x)).length;
+  return { rank: above + 1, low: below + 1, shared: rows.filter(([, x]) => same(x)).length, of: rows.length, v: me[1] };
 }
 // box column indexes: fgm, fga, fg3m, fg3a, ftm, fta, oreb, dreb, ast, stl, blk, tov, pf
 const STATS = [

@@ -353,11 +353,21 @@ export function q4BenchLines({ rows = [], names = {}, stars = {} } = {}) {
 // ---------- minutes runs ----------
 export const MINUTES = { levels: [30, 32, 34, 36, 38, 40], games: 8 };
 /** The league's longest run of games at each minutes level; one line a player, at the highest level he leads. */
-export function minutesRunLines({ rows = [], names = {}, stars = {} } = {}) {
+// 0.370.163 (the 12/30 home page review, finding 2: "AJ Dybantsa has played 32+ minutes in 19 straight games" when ESPN's 32 on
+// 12/16 was 31:48 by NBA.com's rotation; the standing rule that ESPN rounds minutes): a game at exactly the level by ESPN's
+// whole minutes is settled by NBA.com's seconds (`secs`: { gameId: { espnId: seconds } }, docs/data/lineups.json) where it has
+// the game; without them ESPN's minute stands
+export function atLeastMinutes(g, lv, secs) {
+  if (!(g.min >= lv)) return false;
+  if (g.min > lv) return true;
+  const s = secs?.[String(g.g?.id)]?.[String(g.id)];
+  return s == null ? true : s >= lv * 60;
+}
+export function minutesRunLines({ rows = [], names = {}, stars = {}, secs = null } = {}) {
   const P = gamesByPlayer(rows), out = [], led = {};
   for (const lv of MINUTES.levels) {
     const runs = [];
-    for (const [id, gs] of Object.entries(P)) { let n = 0; for (let i = gs.length - 1; i >= 0 && gs[i].min >= lv; i--) n++; if (n) runs.push([id, n]); }
+    for (const [id, gs] of Object.entries(P)) { let n = 0; for (let i = gs.length - 1; i >= 0 && atLeastMinutes(gs[i], lv, secs); i--) n++; if (n) runs.push([id, n]); }
     runs.sort((a, b) => b[1] - a[1]);
     const [lead, second] = runs;
     if (lead && lead[1] >= MINUTES.games && (!second || second[1] < lead[1])) led[lead[0]] = { lv, n: lead[1], next: second, tied: second ? runs.filter((r) => r[1] === second[1]).length : 0, runs };

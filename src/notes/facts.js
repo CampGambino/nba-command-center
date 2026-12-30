@@ -20,7 +20,7 @@ import { blocks, dangling } from "./narrative.js";
 import { recount } from "./recount.js";
 import { TEAMS, teamFromText } from "../teams.js";
 import { whenFeat, whenRun, boxSays, gameFits } from "./boxscore.js";
-import { RANK_TEAM, careerCountClaim, careerCount, gamesOf, reachedClaim, whenReached, leagueRankClaim, leagueRank, sayGameYear, perGameRank, perGamePlaceAfter, monthTotalClaim, monthRank, careerHighAvgClaim, bestSeasonAvg, PER_GAME_SHARE, rankClaims, teamRank, pctRank, rankSay, teamCountClaim, teamCount, shyClaim, lastNClaim, teamClubClaim, teamClub, playerClub, careerTotalClaim, pctFloorClaims, pctRankAt, thatManyClaim, solveThatMany, playerCountClaims, playerCount, teamStretchClaim, teamStretch, perGamePlaceClaim, careerHighPctClaim, seasonPcts, trailsClaim } from "./career.js";
+import { RANK_TEAM, careerCountClaim, careerCount, gamesOf, reachedClaim, whenReached, leagueRankClaim, leagueRank, sayGameYear, perGameRank, perGamePlaceAfter, monthTotalClaim, monthRank, careerHighAvgClaim, bestSeasonAvg, PER_GAME_SHARE, rankClaims, teamRank, pctRank, rankSay, rankSayBy, teamCountClaim, teamCount, shyClaim, lastNClaim, teamClubClaim, teamClub, playerClub, careerTotalClaim, pctFloorClaims, pctRankAt, thatManyClaim, solveThatMany, playerCountClaims, playerCount, teamStretchClaim, teamStretch, perGamePlaceClaim, careerHighPctClaim, seasonPcts, trailsClaim } from "./career.js";
 import { whoFits } from "./verify.js";
 
 const WORDNUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
@@ -64,11 +64,19 @@ export function thresholds(text) {
   return out;
 }
 
+// 0.370.163: the sentence a place sits in (". " ends one)
+// (not after "Nov.", "vs.", "No.", "Jr.", a single initial: "Since Nov. 13, ranks …" is one sentence)
+const sentAt = (t, at) => {
+  if (at == null) return t;
+  let a = 0, b = t.length;
+  for (const m of t.matchAll(/(?<!\b(?:Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec|vs|No|St|Jr|Sr|Mr|Dr|[A-Z]))[.!?]["”’)]?\s+(?=["“(]?[A-Z0-9])/g)) { const e = m.index + m[0].length; if (e <= at) a = e; else { b = m.index + 1; break; } }
+  return t.slice(a, b);
+};
 function rankOf(t) {
   // "tying Michael Jordan for the seventh-most", "the third-longest active streak", "ranks 4th in the NBA", "T-3rd"
   let m = t.match(/\b(T-)?(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|\d{1,3}(?:st|nd|rd|th))[- ](?:most|highest|longest|best|fewest|lowest|least|largest|biggest|mark|in the (?:NBA|league)|among)\b/i);
   // 0.352.0 (the 12/14 review, finding 15: "tied with Keyonte George and Darius Garland for the second-most" tagged "2nd in NBA")
-  if (m) return { rank: ordNum(m[2]), tie: !!m[1] || /\btying\b|\bti(?:ed|es|e) for\b|(?<!\b(?:breaking|broke|snapping|snapped) (?:his|her|their|a|the) )\bti(?:ed|es) with\b[^.;]{0,90}?\bfor (?:the )?$/i.test(t.slice(0, m.index)) || /\btying\b|\bti(?:ed|es|e) for\b/i.test(t), at: m.index };   // 0.163.0: "which ties for second in the NBA"
+  if (m) return { rank: ordNum(m[2]), tie: !!m[1] || /\btying\b|\bti(?:ed|es|e) for\b|(?<!\b(?:breaking|broke|snapping|snapped) (?:his|her|their|a|the) )\bti(?:ed|es) with\b[^.;]{0,90}?\bfor (?:the )?$/i.test(t.slice(0, m.index)) || /\btying\b|\bti(?:ed|es|e) for\b/i.test(sentAt(t, m.index)), at: m.index };   // 0.163.0: "which ties for second in the NBA"; 0.370.163: in its own sentence
   m = t.match(/\b(?:rank(?:s|ed|ing)?\s+|for\s+|into\s+)(T-)?(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|\d{1,3}(?:st|nd|rd|th))\b(?:\s+(?:all-time|on the|in (?:NBA|franchise|team|league) history|place))?/i);
   // 0.163.0: "…which ties for second in the NBA" is a tie (the Knicks' line of 11/25 was tagged "2nd in NBA")
   if (m) return { rank: ordNum(m[2]), tie: !!m[1] || (/^for/i.test(m[0]) && /\b(?:tie[sd]?|tying)\s+(?:(?:him|her|them|it)\s+)?$/i.test(t.slice(0, m.index))), at: m.index };
@@ -168,7 +176,10 @@ function ownRank(t) {
   if (!r) return r;
   // 0.340.0 (the 12/15/26 review, finding 10: "The Trail Blazers' 141.8 clutch offensive rating leads the NBA and 98.5 clutch
   // defensive rating is ninth in the league", tagged "9th in NBA"): with two places in a sentence, the tag takes the better
-  const lead = /\b(?:leads?|leading) (?:all of |the |all )?(?:NBA|league)\b/i.exec(t);
+  // 0.370.163 (the 12/30 home page review, finding 9: "Ranks fourth in the NBA in blocks (50), and leads the NBA in 3P% (.385) among
+  // players with 50+ 3PA and 50+ blocks" tagged "Leads NBA"): a lead the same clause narrows to a group is that group's, not his place
+  const lead0 = /\b(?:leads?|leading) (?:all of |the |all )?(?:NBA|league)\b/i.exec(t);
+  const lead = lead0 && !/^(?:(?![.;]\s)[^;])*?\bamong (?:all )?(?:\w+ ){0,2}(?:players|teams|guards|forwards|centers|rookies|reserves|qualifiers|starters|those)\b(?:(?![.;]\s)[^;])*?\bwith\b/i.test(t.slice(lead0.index)) ? lead0 : null;
   const between = lead ? t.slice(Math.min(r.at, lead.index), Math.max(r.at, lead.index)) : "";
   if (r.rank > 1 && lead && !/\b(?:trails?|behind|one of|among)\b[^.;]{0,30}$/i.test(t.slice(0, lead.index)) && !/[.;](?=\s|$)|\b(?!NBA\b)[A-Z][a-z]+/.test(between.replace(/^\S+\s*/, ""))) return { rank: 1, tie: false, at: lead.index, lead: true };   // the same owner: no name between the two places
   for (const m of t.matchAll(CHASE)) if (r.at >= m.index && r.at < m.index + m[0].length) return rankOf(t.replace(CHASE, (x) => " ".repeat(x.length)));
@@ -195,6 +206,7 @@ function withoutOthersOnly(t, player) {
 const NBA_BEST = /(?<!one of )(?<!among )\bthe (?:most|highest|best|longest|fewest|lowest|youngest|oldest|fastest|largest)\b(?:(?!\b(?:franchise|team|club)\b)[^.;,]){0,80}\bin (?:NBA|league) history\b|\b(?:holds|owns|set|sets|broke|breaks) (?:the|an) (?:NBA|league)(?: all-time)? record\b/i;
 
 /** Type, tag and a one-line why, for the page, the storylines and the digest. */
+const STRETCH_RE = /\bsince (?:Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\.? \d{1,2}\b(?!,? (?:19|20)\d\d)|\bsince \d{1,2}\/\d{1,2}\b(?!\/)|\bin that span\b|\bover that (?:span|stretch)\b|\b(?:over|in|during|across) (?:the|its|their|his|her) (?:last|past|previous) (?:\d{1,2}|two|three|four|five|six|seven|eight|nine|ten|\d{1,2}-game) (?:games|contests|outings)\b/i;
 export function describe(text, meta = {}) {
   const t = plain(text);
   const f = features(t, meta);
@@ -204,6 +216,7 @@ export function describe(text, meta = {}) {
   // 0.159.0: a rank said of someone else isn't this line's ("Holiday is the second current Trail Blazer to crack the NBA's
   // all-time scoring top 100—Damian Lillard currently ranks 37th on the list" was tagged "37th all-time").
   const rk = othersRank(t, ownRank(t), meta.player) ? null : ownRank(t);
+  const rkSent = rk && rk.at != null ? sentAt(t, rk.at) : t;
   // 0.159.0: "Entered 2026-27 as the only player…" is about before this season, not about it (it was "Only one this season").
   const seasonNow = f.season && THIS_SEASON_RE.test(t.replace(ENTERING, " "));
   // 0.159.0: first place shared is a tie ("tied with Boston for the most games in the NBA" was "Leads NBA").
@@ -216,7 +229,10 @@ export function describe(text, meta = {}) {
   // history"): a team's record when one of its players does something is the team's own book
   const teamScope = /\b(?:is|are|went|improved to|moved to|fell to) (?:now )?\d{1,3}-\d{1,3} all-time when\b/i.test(t) || /\b(?:franchise|team|club) (?:history|annals)\b|\b(?:franchise|team|club)['’]s (?:all-time|career)\b|\b[A-Z][a-z]+['’]s? (?:all-time|career|franchise)\b|\bby any [A-Z][a-z]+s? player\b/.test(t)
     || (/\b(?:the )?only (?!NBA\b)(?:[A-Z][a-z]+s|76ers)\b(?! in NBA history)|\b\d{1,2}(?:st|nd|rd|th) [A-Z][a-z]+ ever\b|\bone of \w+ (?!NBA\b|All\b)[A-Z][a-z]+ (?:rookies|players|guards|forwards|centers|reserves)\b|\bone of \w+ (?!NBA\b|All\b)(?:[A-Z][a-z]+s|76ers)\b(?! in NBA history)/.test(t) && !/\bin (?:NBA|league) history\b/i.test(t)); // "the only Raptors to…" (0.69), "one of three Maverick rookies" (0.71)
-  const scope = teamScope ? "franchise" : f.league ? (f.history || /since/i.test(t) && !f.season ? "nba-history" : "nba") : f.franchise ? "franchise" : null;
+  // 0.370.163 (the 12/30 home page review, finding 9: "…second most in the NBA, and their 70.2 assist percentage is the team's highest
+  // since the franchise moved to Detroit" tagged "2nd all-time"): a "since" the team's own move or arrival opens is not a league span
+  const leagueSince = /\bsince\b(?! the (?:franchise|team|club) (?:moved|relocated|arrived|came)\b)/i.test(t);
+  const scope = teamScope ? "franchise" : f.league ? (f.history || leagueSince && !f.season ? "nba-history" : "nba") : f.franchise ? "franchise" : null;
   let type = "other", tag = "Notes", why = "";
   // 0.170.0: a run measured against the whole league that names tonight's opponent only as its latest game ("In defeating
   // Memphis 104-95 on Nov. 21, the Wolves have now won 34 consecutive games when holding opponents to 105 points or fewer,
@@ -252,7 +268,7 @@ export function describe(text, meta = {}) {
     const leadsNow = /\blead(?:s|ing)? (?:all )?(?:the )?(?:NBA|league)\b/i.test(t) && !sinceYr;
     tag = rk.rank === 1 ? (tie1 && !rk.lead ? "T-1st in NBA" : f.season || !f.history || leadsNow ? "Leads NBA" : "Most in NBA") : `${rk.tie ? "T-" : ""}${ordinal(rk.rank)} in NBA`;   // 0.340.0: a lead said outright is no tie
     // 0.159.0: "since the 2022-23 season" is a span too ("51 in that time, which ranks second in the NBA" was "2nd all-time")
-    if ((f.history || /since/i.test(t)) && !(rk.rank === 1 && leadsNow && !tie1)) tag = rk.rank === 1 ? `Most since ${(t.match(/since (?:entering the league in |the )?((?:19|20)\d\d(?:-\d\d)?)/i) || [])[1] || "…"}`.replace(" since …", " in NBA") : `${rk.tie ? "T-" : ""}${ordinal(rk.rank)} ${sinceYr ? `since ${sinceYr}` : "all-time"}`;
+    if ((f.history || /\bsince\b(?! the (?:franchise|team|club) (?:moved|relocated|arrived|came)\b)/i.test(rkSent)) && !(rk.rank === 1 && leadsNow && !tie1)) tag = rk.rank === 1 ? `Most since ${(t.match(/since (?:entering the league in |the )?((?:19|20)\d\d(?:-\d\d)?)/i) || [])[1] || "…"}`.replace(" since …", " in NBA") : `${rk.tie ? "T-" : ""}${ordinal(rk.rank)} ${sinceYr ? `since ${sinceYr}` : "all-time"}`;
     why = rk.rank === 1 ? "Best in the league right now." : rk.rank <= 3 ? "Top three in the league right now." : "Where he stands in the league.";
   } else if (scope !== "franchise" && (f.history || scope === "nba-history")) {
     const since = t.match(/\bsince (?:the )?((?:19|20)\d\d(?:-\d\d)?)\b/i);
@@ -298,10 +314,13 @@ export function describe(text, meta = {}) {
     // (f) a place over a stretch of the season is not the season's or history's ("making 15.4 3-pointers per game since Nov.
     //     25, which ranks fourth in the NBA" was "4th all-time"; "in the last eight games … leads the NBA … in that span"
     //     was "Leads NBA")
-    const stretch = /\bsince (?:Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\.? \d{1,2}\b(?!,? (?:19|20)\d\d)|\bsince \d{1,2}\/\d{1,2}\b(?!\/)|\bin that span\b|\bover that (?:span|stretch)\b|\b(?:over|in|during|across) (?:the|its|their|his|her) (?:last|past|previous) (?:\d{1,2}|two|three|four|five|six|seven|eight|nine|ten|\d{1,2}-game) (?:games|contests|outings)\b/i.test(t);
+    const stretch = STRETCH_RE.test(t);
     // 0.370.142 (the 12/21, 12/23 reviews: "15.5 turnovers … in the last 11 contests, down from 17.1 per game on the season, third-most in the
     // league"): a place that follows the season's own number is the season's
     const seasonPlace = /\b(?:on|for|over) the season,? (?:which (?:is|ranks) )?(?:tied for )?(?:the )?(?:\w+-)?(?:most|fewest|highest|lowest|best|worst)\b/i.test(t);
+    // 0.370.163 (the 12/30 home page review, finding 9: "Ranks third in the NBA in 3FG% (.461). Since Nov. 13, ranks tied for second …"
+    // tagged "T-3rd in NBA over a stretch"): the stretch is read in the sentence the place is in
+    if (stretch && rkSent !== t && !STRETCH_RE.test(rkSent)) { /* the stretch is another sentence's */ } else
     if (stretch && place && type === "rank" && !sinceYr && !seasonPlace) { const base = rk.rank === 1 ? (tie1 && !rk.lead ? "T-1st in NBA" : "Leads NBA") : `${place} in NBA`; if (/ all-time$| in NBA$|^(?:Leads|Most in) NBA$|^Most since /.test(tag)) tag = `${base} over a stretch`; }
     // 0.370.133 (the 12/26/26 review, finding 11): a pass told in steps ("Passed Dennis Scott (970) for 10th … and Shaquille O'Neal
     // (1,053) for ninth") is at its last one; a place among those "since he entered the NBA" or among "active Clippers" is not
@@ -875,6 +894,14 @@ export function tidy(text) {
     .replace(/\b((?:\d{1,3}|\w+) (?:straight|consecutive) games\b[^.,;()]{0,60}?) (?:during|over|in) (?:this|that) (?:span|stretch)\b/gi, "$1")
     .replace(/(\d\.\d{1,2})(?=(?:points|rebounds|assists|steals|blocks|minutes|turnovers)\b)/g, "$1 ")
     .replace(/([a-z)]\.) \d{1,3} (?=(?:The|He|His|It|This) [a-z])/g, "$1 ")
+    // 0.370.163 (the 12/30 home page review, finding 10): a stray number between a sentence and the next ("…to 2,278. 5 Hield needs
+    // just five more…"); bullets run together ("…per game (9.0) One of two NBA players…"); two bullets joined by a dash ("(30) - Jalen
+    // Brunson is tied…"); a line that opens on "X also" leans on the bullet before it, and reads the same without the word
+    .replace(/(\d\.) \d{1,2} (?=[A-Z][a-z]+ (?:needs|has|is|was|ranks|became|recorded|scored|made)\b)/g, "$1 ")
+    .replace(/(\d\)) (?=(?:One of|Ranks|Leads|Is the|Has |Became|Recorded|Averaging|Averages)\b)/g, "$1. ")
+    .replace(/([a-z0-9)]) (?=One of (?:two|three|four|five|six|seven|eight|nine|ten|\d{1,2}) )/g, "$1. ")
+    .replace(/(\)) - (?=[A-Z][\w'’.-]+ [A-Z][\w'’-]+ (?:is|has|ranks|leads|was)\b)/g, "$1. ")
+    .replace(/^((?:[A-Z][\w'’.-]+ ){1,3})also (?=[a-z])/, "$1")
     .replace(/\s*\((?:consider|suggest)(?:ed)? cutting\)/gi, "").replace(/\),(?=\d+(?:st|nd|rd|th)\b)/g, "), ").replace(/\b(\d{1,2})- (?=(?:point|rebound|assist|steal|block|game)s?\b)/g, "$1-")
     .replace(/^(?:Lastly|Additionally|In addition|Furthermore|Moreover|On the other hand),\s+(\w)/, (_, c) => c.toUpperCase())
     .replace(/((?:^|[\s(])\.\d{3})%/g, "$1").replace(/\b(\d{2}),(\d)%/g, "$1.$2%")
@@ -1295,11 +1322,11 @@ export function checkRankClaims(lines, league, box = null) {
       if (c.said >= r.rank && c.said <= r.rank + r.shared - 1 && !soleTie) { if (c.said === tagPlace) tagHolds = true; return; }
       // the tag follows a place only when that place's own first stat is the one found off, and no other stat at it holds
       if (c.said === tagPlace && c.lead && !tagNew) tagNew = r.rank === 1 && r.shared === 1 ? "Leads NBA" : `${r.shared > 1 ? "T-" : ""}${ordinal(r.rank)} in NBA`;
-      const who = l.playerId ? "him" : tm, of = (x) => `${x.team || x.name} ${rankSay(c.mode, x.value)}`;
+      const who = l.playerId ? "him" : tm, of = (x) => `${x.team || x.name} ${x.raw != null && r.raw != null ? rankSayBy(c.mode, x.raw, r.raw) : rankSay(c.mode, x.value)}`;
       const what = `${r.label}${c.floor ? ` (at least ${c.floor.att} attempts${c.floor.gp ? ` and ${c.floor.gp} games` : ""})` : ""}${l.playerId ? "" : c.mode === "tot" ? " (total)" : c.mode === "pg" && /^(?:steals|blocks|assists|threes|bench points|steals plus blocks)$/.test(r.label) ? " a game" : ""}`;
       notes.push(soleTie
         ? `the box scores have ${who} tied for 1st in ${what} at ${rankSay(c.mode, r.value)}${thru} (with ${r.level.slice(0, 4).join(", ")}${r.level.length > 4 ? ", …" : ""}); the notes say ${l.playerId ? "he leads" : "it leads"}`
-        : `the box scores have ${who} ${r.shared > 1 ? "tied for " : ""}${ordinal(r.rank)} in ${what} at ${rankSay(c.mode, r.value)}${thru}${r.ahead.length ? ` (ahead: ${r.ahead.slice(0, 6).map(of).join(", ")}${r.ahead.length > 6 ? ", …" : ""})` : ""}${byTot ? `, ${byTot.shared > 1 ? "tied for " : ""}${ordinal(byTot.rank)} by total (${byTot.value})` : ""}; the notes say ${ordinal(c.said)}`);
+        : `the box scores have ${who} ${r.shared > 1 ? "tied for " : ""}${ordinal(r.rank)} in ${what} at ${r.raw != null && r.ahead.length && r.ahead[r.ahead.length - 1].raw != null ? rankSayBy(c.mode, r.raw, r.ahead[r.ahead.length - 1].raw) : rankSay(c.mode, r.value)}${thru}${r.ahead.length ? ` (ahead: ${r.ahead.slice(0, 6).map(of).join(", ")}${r.ahead.length > 6 ? ", …" : ""})` : ""}${byTot ? `, ${byTot.shared > 1 ? "tied for " : ""}${ordinal(byTot.rank)} by total (${byTot.value})` : ""}; the notes say ${ordinal(c.said)}`);
       (l.rankChecks ??= []).push({ stat: c.stat, mode: c.mode, said: c.said, now: r.rank, tie: r.shared > 1, value: r.value });
     });
     if (!notes.length) continue;
@@ -2438,7 +2465,13 @@ export function datedOutside(text, { today, first = null, played = new Set() } =
   const ds = [], yeared = (yy, mo, d) => { const iso4 = `${fullYear(yy)}-${p2(mo)}-${p2(d)}`; if (iso4 >= before) ds.push(iso4); };
   for (const m of own.matchAll(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/g)) { if (!(+m[1] <= 12 && +m[2] <= 31)) continue; if (m[3]) yeared(m[3], +m[1], +m[2]); else ds.push(iso(+m[1], +m[2])); }
   for (const m of own.matchAll(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b(?:[,.]?\s*((?:19|20)\d\d))?/gi)) { if (m[3]) yeared(m[3], MON[m[1].toLowerCase()], +m[2]); else ds.push(iso(MON[m[1].toLowerCase()], +m[2])); }
-  if (!ds.length) return null;
+  // 0.370.163 (the 12/29 and 12/30 home page reviews: Houston's "Rockets are 6-4 over the past 10 games after losing 10 of the
+  // previous 12 games from 10/26/21-4/7/24" and "…from 1/10/21-12/28/21", shown as current): a span written as two dates that
+  // both carry another season's year, in a line with no date of this season, is that season's line
+  if (!ds.length) {
+    const span = /\b(\d{1,2})\/(\d{1,2})\/(\d{2,4})\s*(?:-|–|to|through)\s*(\d{1,2})\/(\d{1,2})\/(\d{2,4})\b/.exec(own0);
+    return span && !/\blast (?:season|year)\b|\b(?:19|20)\d\d-\d\d\b/i.test(own0) && `${fullYear(span[6])}-${p2(span[4])}-${p2(span[5])}` < before ? `dated ${span[0].replace(/\s+/g, "")}, another season's span` : null;
+  }
   const inSeason = ds.filter((d) => d >= first && d < today && played.has(d));
   if (inSeason.length) return null;
   // the 12/26/26 review, finding 3 (seven Orlando lines, "As of Dec. 26, ranks first in the NBA in three-point field goals made …",
@@ -2819,6 +2852,12 @@ export function trimReason(line, { box = null, today, home = null, opp = null, o
   if (/\b\d{1,2}:\d\d \d{1,2}-\d{1,2} \d{1,2}-\d{1,2} \d{1,2}-\d{1,2}\b|\d+ \w+ \| \d+ \w+ \||\b(?:vs\.?|at) ?(?:Guard|Forward|Center)(?:\/(?:Guard|Forward|Center))?\b/.test(t)) return "garbled (a table read into it)";
   // 0.370.134 (the 12/23/26 review, finding 9: "It was also Orlando's largest regular season victory at Boston …", "This also ranks as
   // the team's longest losing streak to Cleveland"): a line that opens on "it was also" is about a game or a run the reader can't see
+  // 0.370.163 (the 12/30 home page review, finding 8: "That 28.6 PPG average is Booker's highest scoring average against any opponent"
+  // on a Suns-76ers night, the 28.6 his against the Knicks; "He now joins: LeBron James, … as the only eight players to accomplish
+  // this in NBA history"): a line that opens on "that / this / those" and a number or a word for one, or that joins a list of
+  // players in something it never names, points back to a sentence not shown
+  if (/^(?:That|This|Those|These) (?:[\d.,%]+ )?(?:[A-Z]{2,4} )?(?:average|mark|number|total|figure|clip|rate|percentage|stretch|span|performance|effort|outing|run)\b/.test(t)) return "points back to a sentence not shown (which number it is isn't in it)";
+  if (/^(?:He|She|They|[A-Z][\w'’.-]+) (?:now )?(?:joins?|joined)\b[^.]*\b(?:accomplish(?:ed)?|do(?:ne)?|achieve[d]?|record(?:ed)?) (?:this|that|the feat)\b/.test(t)) return "points back to a sentence not shown (what was done isn't in it)";
   if (/^(?:It|This|That) (?:(?:was|is|marks|marked|ranks|ranked) )?also\b/.test(t)) return "points back to a sentence not shown (what \"it\" is isn't in it)";
   if (/\b(?:games|performances|outings) of (?:this|that) (?:sort|kind)\b/i.test(t)) return "points back to a sentence not shown (which games it counts isn't in it)";
   // 0.370.135 (the 12/14, 12/21 and 12/26 reviews): a date left as a placeholder; a table of tracking numbers read as a sentence

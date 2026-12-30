@@ -7106,7 +7106,9 @@ await bridgeChecks(ok, root);
       players: { 3975: { name: "Stephen Curry", team: "GSW", gp: 20, fg3m: 61, fg3a: 127, ftm: 120, fta: 125 }, 1: { name: "Danny Wolf", team: "BKN", gp: 24, fg3m: 44, fg3a: 87, ftm: 10, fta: 20 }, 2: { name: "Cam Spencer", team: "MEM", gp: 24, fg3m: 55, fg3a: 110, ftm: 10, fta: 20 }, 9: { name: "Hot Hand", team: "XXX", gp: 5, fg3m: 9, fg3a: 10, ftm: 2, fta: 2 } } };
     const L = (text, tag, extra = {}) => ({ text, tag, ...extra });
     const out = F.checkRankClaims([L(det, "Leads NBA", { team: "DET" }), L(lalS, "Leads NBA", { team: "LAL" }), L(lalR, "2nd in NBA", { team: "LAL" }), L(curry, "2nd in NBA", { playerId: "3975" }), L("The Bulls lead the NBA in scoring (110.0 points per game).", "Leads NBA", { team: "CHI" })], league);
-    ok(out[0].tag === "T-1st in NBA" && out[0].hook.text === "Rank check: the box scores have DET tied for 1st in opponent 3-point percentage at .328 through 12/13 (with BOS, HOU); the notes say it leads."
+    // 0.370.163 (the 12/30 review, finding 4): places by the unrounded number; .3282 is behind .3278 and .3279, and a number that
+    // prints the same as the one it is set against is said one place finer
+    ok(out[0].tag === "3rd in NBA" && out[0].hook.text === "Rank check: the box scores have DET 3rd in opponent 3-point percentage at .3282 through 12/13 (ahead: BOS .3278, HOU .3279); the notes say 1st."
       && out[1].tag === "Leads NBA" && out[1].hook.text === "Rank check: the box scores have LAL 2nd in steals (total) at 255 through 12/13 (ahead: NOP 258); the notes say 1st."
       && out[2].tag === "2nd in NBA" && out[2].hook.text === "Rank check: the box scores have LAL 3rd in points a game at 117.4 through 12/13 (ahead: MIA 118.8, HOU 118.3); the notes say 4th."
       && out[3].tag === "3rd in NBA" && out[3].hook.text === "Rank check: the box scores have him 3rd in 3-point percentage at .480 through 12/13 (ahead: Danny Wolf .506, Cam Spencer .500); the notes say 2nd."
@@ -7614,7 +7616,7 @@ await bridgeChecks(ok, root);
   const left = withoutTonights(finds, tonightLines);
   const ix = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8") + "\n" + fs.readFileSync(path.join(root, "docs", "site", "place.js"), "utf8"), sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");   // 0.353.0: the count lives in site/place.js
   ok(left.length === 1 && /Luka/.test(left[0].text) && sameLine("x · questionable tonight") === "x" && withoutTonights(finds, []).length === 3
-    && /\.\.\.withoutTonights\(args\.prep\?\.finds \|\| \[\], b\.ranked\)\.map\(/.test(sj)
+    && /const findsOn = withoutTonights\(args\.prep\?\.finds \|\| \[\], b\.ranked\)\.filter\(\(l\) => !sitOut\(l\)\);/.test(sj) && /\.\.\.findsOn\.map\(/.test(sj)
     && /const all = SPOT\.game \? \[\.\.\.all0\]\.sort\(\(a, b\) => place\.get\(a\) - place\.get\(b\)\) : firsts;/.test(ix) && /const place = new Map\(all0\.map\(\(l\) => \[l, placeOfFirst\.get\(saidAt\.get\(wordsOf\(l\)\)\)\]\)\);/.test(ix) && /chip\("g", "", `All \$\{firsts\.length\}`/.test(ix),
     "home page (0.159.0): a league-wide find already in tonight's lines is listed once, under its game (17 were doubled on 11/25); the same words under two games are one line in the list of every game, and each game's filter keeps its own", JSON.stringify(left));
 }
@@ -9014,7 +9016,7 @@ await bridgeChecks(ok, root);
   ok(g.ATL.m === 26 && g.ATL.d === "1978-12-30" && JSON.stringify(g.ATL.also) === JSON.stringify([{ d: "1992-01-19", hi: 119, lo: 93, home: "DEN" }]) && g.DEN.m === 45 && !g.DEN.also
     && both.ATL.src === "both" && both.ATL.also?.length === 1 && guide.ATL.src === "guide" && guide.ATL.d === "1978-12-30" && guide.ATL.also?.[0].d === "1992-01-19" && bigger.ATL.m === 30 && !bigger.ATL.also
     && P.pairSummary(L, "ATL", "DEN").margin.ATL.also.length === 1
-    && /all\.length <= 3 \? all\.map\(one\)\.join\(all\.length === 2 \? " and " : ", "\) : `\$\{all\.length\} times, first/.test(ms) && /\(r\.hist\.margin\[t\]\.also \|\| \[\]\)\.length \? `; also \$\{/.test(fh),
+    && /all\.length <= 3 \? all\.map\(f\)\.join\(all\.length === 2 \? " and " : ", "\) : `\$\{all\.length\} times, first/.test(ms) && /f = all\.every\(\(g\) => g\.hi\) \? one : \(g\) => mdy\(g\.d\)/.test(ms) && /\(r\.hist\.margin\[t\]\.also \|\| \[\]\)\.length \? `; also \$\{/.test(fh),
     "series margins (0.370.9; the 12/17 review, finding 8): every game at a team's largest margin over an opponent is kept, the first as the mark and the others beside it, when the games decide and when a guide's print stands; the matchup line names them (three at most, then how many) and the series table says the other dates",
     JSON.stringify([g, guide, bigger]));
 }
@@ -13144,7 +13146,7 @@ await bridgeChecks(ok, root);
     && /in 8 straight games \(272 minutes\)$/.test(wo?.text) && none?.text === wo.text && asked.includes("c11 p1 fta 6"),
     "zero runs (0.290.0): the minutes after his last one join the run's (\"282 minutes since his last on 11/12\"), and its chance; with none found, the run's whole games, as before", JSON.stringify([w?.text, wo?.text]));
   const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8"), th = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8");
-  ok(/const args = \{ rows, names: NAMES, stars: prep\.stars \|\| \{\}, careers, career: careerFile, today, after \};/.test(sj) && /LP\.afterLast\(models\.get\(gid\), pid, k, count\)/.test(sj)
+  ok(/const args = \{ rows, names: NAMES, stars: prep\.stars \|\| \{\}, careers, career: careerFile, today, after, secs \};/.test(sj) && /LP\.afterLast\(models\.get\(gid\), pid, k, count\)/.test(sj)
     && /c\.lastOn \? `<span title="Counted from his last one, on \$\{md\(c\.lastOn\)\}/.test(th),
     "zero runs (0.290.0): the build reads each run's last game from its Game Flow file, and the Streaks page says where the minutes start");
 }
@@ -16815,11 +16817,14 @@ fs.mkdirSync(snapDir, { recursive: true });
   const C84 = await import("../src/situations/collide.js");
   const rows = [["E", 50], ["D", 48], ["C", 46], ["B", 44], ["A", 42], ["WAS", 41], ["DET", 40.42], ["TOR", 40.38]];
   const tor = C84.placeAt(rows, "TOR"), was = C84.placeAt(rows, "WAS"), e = C84.placeAt(rows, "E"), near = C84.placeAt([["X", 17.14], ["Y", 17.06], ["Z", 16.4]], "Y");
-  ok(tor.low === 1 && tor.shared === 2 && tor.rank === 7 && was.low === 3 && was.shared === 1 && e.rank === 1 && e.shared === 1 && near.rank === 1 && near.shared === 2
+  // 0.370.163 (the 12/30 home page review, finding 6; 12/28 #7, 12/29 #4: ties that held only after rounding): a tie is the same
+  // number unrounded. DET 40.42 and TOR 40.38 are two places; 17.14 and 17.06 are two places; the same number shares one
+  const same = C84.placeAt([["X", 41.0], ["Y", 41.0], ["Z", 40]], "Y");
+  ok(tor.low === 1 && tor.shared === 1 && tor.rank === 8 && was.low === 3 && was.shared === 1 && e.rank === 1 && e.shared === 1 && near.rank === 2 && near.shared === 1 && same.rank === 1 && same.shared === 2
     && C84.edgeLabel("bottom", "top", "reb") === "Weakness meets weakness" && C84.edgeLabel("bottom", "top", "tov") === "Strength meets strength"
     && C84.edgeLabel("top", "top", "pts") === "Strength meets weakness" && C84.edgeLabel("bottom", "bottom", "ast") === "Weakness meets strength"
     && C84.edgeLabel("top", "bottom", "fg3pct") === "Strength meets strength",
-    "0.370.84 (the 12/22 review, finding 4; the 12/19 review, finding 11): a matchup edge's place is by the number as printed (17.14 and 17.06 both print 17.1) and a shared one counts as a tie; the label says strength or weakness for each side (few rebounds grabbed and many allowed are both weaknesses; few turnovers committed and many forced are both strengths)",
+    "0.370.84 (the 12/22 review, finding 4; the 12/19 review, finding 11): a matchup edge's place is by the unrounded number since 0.370.163 (17.14 and 17.06 are two places; it was the number as printed) and the same number counts as a tie; the label says strength or weakness for each side (few rebounds grabbed and many allowed are both weaknesses; few turnovers committed and many forced are both strengths)",
     JSON.stringify({ tor, was, near }));
 }
 
@@ -17543,6 +17548,55 @@ fs.mkdirSync(snapDir, { recursive: true });
     && /const n = tileNum\(l\), where = /.test(ix151),
     "home page tiles (0.370.151, 0.370.152): a tile drawn as a comparison leads with the gap in its first row, signed and named (\"+7.3 points a game\"), worked from the two numbers as the card prints them; a rate's gap is in percentage points; none when the two print the same; \"42.4%\" from the sentence no longer stands over a card that has only points; a line with no comparison keeps its number",
     JSON.stringify([tn151({ text: text151, cmp: cmp151([pts151]) }), tn151({ text: text151, cmp: cmp151([fg151]) })]));
+}
+
+// The user, 12/30, of the 12/30 home page review: "Fix them".
+{
+  const T163 = await import("../src/anticipate/tonight.js"), F163 = await import("../src/notes/facts.js"), C163 = await import("../src/notes/career.js");
+  const K163 = await import("../src/situations/concepts.js"), M163 = fs.readFileSync(path.join(root, "src", "records", "matchup.js"), "utf8"), sj163 = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+  // finding 1: a player moved by ESPN's roster and listed under his old team is out under any team; a name listed twice is not guessed
+  const inj163 = { date: "2026-12-30", players: [{ team: "WAS", name: "Anthony Davis", status: "Out" }, { team: "GSW", name: "Draymond Green", status: "Out" }, { team: "AAA", name: "Same Name", status: "Out" }, { team: "BBB", name: "Same Name", status: "Probable" }] };
+  const st163 = T163.injuryStatus(inj163, "2026-12-30");
+  ok(st163("GSW", "Anthony Davis") === "Out" && st163("WAS", "Anthony Davis") === "Out" && st163("WAS", "Draymond Green") === "Out" && st163("CCC", "Same Name") === undefined && st163("BBB", "Same Name") === "Probable" && st163("GSW", "Nobody") === undefined
+    && fs.readFileSync(path.join(root, "docs", "lib", "anticipate", "tonight.js"), "utf8") === fs.readFileSync(path.join(root, "src", "anticipate", "tonight.js"), "utf8")
+    && /const findsOn = withoutTonights\(args\.prep\?\.finds \|\| \[\], b\.ranked\)\.filter\(\(l\) => !sitOut\(l\)\);/.test(sj163),
+    "0.370.163 (the 12/30 review, finding 1: Davis's own splits in HOU @ GSW's card with Davis Out \"Not With Team\" under WAS; Peterson's find while Out): a player not found under the line's team is looked up by name across the report when the name is listed once; a league-wide find about a player Out or Doubtful tonight leaves the page");
+  // finding 2: a run at a minutes level settles ESPN's whole minute at the level with NBA.com's seconds
+  const g163 = (min, gid) => ({ min, id: "p1", g: { id: gid } });
+  ok(K163.atLeastMinutes(g163(32, "x1"), 32, { x1: { p1: 1908 } }) === false && K163.atLeastMinutes(g163(32, "x1"), 32, { x1: { p1: 1925 } }) === true && K163.atLeastMinutes(g163(32, "x2"), 32, { x1: { p1: 1908 } }) === true
+    && K163.atLeastMinutes(g163(33, "x1"), 32, { x1: { p1: 1908 } }) === true && K163.atLeastMinutes(g163(31, "x1"), 32, null) === false,
+    "0.370.163 (the 12/30 review, finding 2: Dybantsa's \"32+ minutes in 19 straight games\" through ESPN's 32 on 12/16, 31:48 by NBA.com): a game at exactly the level by ESPN's minutes is settled by NBA.com's seconds where the game is on file");
+  // finding 3: a span written with two years of other seasons is another season's line
+  const out163 = (t) => F163.datedOutside(t, { today: "2026-12-30", first: "2026-10-21", played: new Set(["2026-11-12"]) });
+  ok(/another season's span/.test(out163("Rockets are 6-4 over the past 10 games after losing 10 of the previous 12 games from 10/26/21-4/7/24.") || "")
+    && /another season's span/.test(out163("Rockets are 6-3 over their past 9 games homes after going losing 3 straight prior from 1/10/21-12/28/21.") || "")
+    && out163("Went 8-2 from 3/1/26-4/7/26 to close last season.") === null && out163("Won 5 straight from 11/2/26-11/12/26.") === null
+    && out163("Flagg joined Michael Jordan (1/2-1/7/88) as the only players to do it (vs. ORL, 12/2/26).") === null,
+    "0.370.163 (the 12/29 and 12/30 reviews: Houston's \"…from 10/26/21-4/7/24\" shown as current): a span of two dates that both carry another season's year, in a line with no date of this season and no word that it is last season's, is that season's line");
+  // finding 4: a team's place is by the unrounded number
+  const lg163 = { through: "2026-12-29", teams: { LAL: { gp: 31, stl: 310 }, ATL: { gp: 32, stl: 308 }, DAL: { gp: 31, stl: 295 }, NOP: { gp: 34, stl: 323 } } };
+  const r163 = C163.teamRank(lg163, "NOP", "stl", "pg");
+  ok(r163 && r163.rank === 4 && r163.shared === 1 && r163.value === 9.5 && C163.rankSayBy("pct", 0.3282, 0.3278) === ".3282" && C163.rankSayBy("pg", 9.516, 9.5) === "9.52" && C163.rankSayBy("pg", 10.0, 9.5) === "10.0",
+    "0.370.163 (the 12/30 review, finding 4: \"the box scores have NOP tied for 3rd in steals a game at 9.5\" at 9.500 to DAL's 9.516): a place is decided on the unrounded number, and a number that prints like the one it is set against is said one place finer", JSON.stringify(r163));
+  // finding 9: tags
+  const tg163 = (t, m = {}) => F163.describe(t, m).tag;
+  ok(tg163("They also average 13.0 points off cuts, second most in the NBA, and their 70.2 assist percentage is the team’s highest since the franchise moved to Detroit.") === "2nd in NBA"
+    && tg163("Ranks fourth in the NBA in blocks (50), and leads the NBA in 3P% (.385) among players with 50+ 3PA and 50+ blocks.", { player: "Alex Sarr" }) === "4th in NBA"
+    && tg163("Ranks third in the NBA in 3FG% (.461). Since Nov. 13, ranks tied for second in the NBA in 3FGM (69).", { player: "Buddy Hield" }) === "3rd in NBA"
+    && tg163("Since Nov. 13, he ranks second in the NBA in 3FGM (69).", { player: "x" }) === "2nd in NBA over a stretch"
+    && tg163("The Knicks tied for second in the NBA with 16 games.") === "T-2nd in NBA",
+    "0.370.163 (the 12/30 review, finding 9): a \"since\" the franchise's move opens is not a league span; a lead the clause narrows to a group (\"among players with …\") is not his place; a stretch and a tie are read in the sentence the place is in");
+  // findings 8 and 10: lines that lean on a sentence not shown; reader glitches
+  const tr163 = (t) => F163.trimReason({ text: t }, { today: "2026-12-30" });
+  ok(/points back/.test(tr163("That 28.6 PPG average is Booker's highest scoring average against any opponent in the NBA.") || "") && /points back/.test(tr163("He now joins: LeBron James, Kevin Durant and Jason Kidd as the only eight players to accomplish this in NBA history.") || "")
+    && tr163("That was his 12th double-digit game of the season.") === null
+    && F163.tidy("…bringing his career total 3FGM to 2,278. 5 Hield needs just five more 3FGM to pass Jason Terry (2,282).") === "…bringing his career total 3FGM to 2,278. Hield needs just five more 3FGM to pass Jason Terry (2,282)."
+    && F163.tidy("Ranks second in the NBA in assists per game (9.0) One of two NBA players to tally 300 points One of two NBA players with 15-plus assists") === "Ranks second in the NBA in assists per game (9.0). One of two NBA players to tally 300 points. One of two NBA players with 15-plus assists"
+    && F163.tidy("Karl-Anthony Towns leads the league in double-doubles (30) - Jalen Brunson is tied for ninth in scoring (25.7)") === "Karl-Anthony Towns leads the league in double-doubles (30). Jalen Brunson is tied for ninth in scoring (25.7)"
+    && F163.tidy("Williams also made a career-high 13 free throws.") === "Williams made a career-high 13 free throws."
+    && /f = all\.every\(\(g\) => g\.hi\) \? one : \(g\) => mdy\(g\.d\)/.test(M163)
+    && /xs\.length > 2 \? `\$\{xs\.slice\(0, -1\)\.join\(", "\)\} and \$\{xs\[xs\.length - 1\]\}`/.test(fs.readFileSync(path.join(root, "src", "anticipate", "tonight.js"), "utf8")),
+    "0.370.163 (the 12/30 review, findings 8 and 10): \"That 28.6 PPG average …\" and \"He now joins … to accomplish this\" point back to a sentence not shown; a stray number between sentences, bullets run together or joined by a dash, an opening \"X also\"; a series margin with an unscored game told by dates; three teams listed with commas");
 }
 
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

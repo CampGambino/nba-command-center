@@ -194,7 +194,10 @@ export function teamItems(history, teamFiles, away, home, today, past = null) {
   if (past?.whole || past?.printed) {
     // 0.370.9 (the 12/17 review, finding 8): every game at the largest margin is named, three at most, then how many
     const one = (g) => `${g.hi ? `${g.hi}-${g.lo} on ` : ""}${mdy(g.d)}`;
-    const games = (x) => { const all = [x, ...(x.also || [])]; return all.length <= 3 ? all.map(one).join(all.length === 2 ? " and " : ", ") : `${all.length} times, first ${one(all[0])}, last ${one(all[all.length - 1])}`; };
+    // 0.370.163 (the 12/30 home page review, finding 10: "the Suns by 30 (2/24/90 and 127-97 on 11/14/86)"): when one of the games
+    // has no score on file, the games are told by their dates alone ("2/24/90 and 11/14/86"); the margin is the line's number
+    const games = (x) => { const all = [x, ...(x.also || [])], f = all.every((g) => g.hi) ? one : (g) => mdy(g.d);
+      return all.length <= 3 ? all.map(f).join(all.length === 2 ? " and " : ", ") : `${all.length} times, first ${f(all[0])}, last ${f(all[all.length - 1])}`; };
     const mg = bestMargins(reg, past.printed, past.whole), say = (t) => (mg[t] ? `the ${nick(t)} by ${mg[t].m} (${games(mg[t])})` : null);
     const parts = [say(home), say(away)].filter(Boolean);
     if (parts.length === 2) items.push({ kind: "matchup", team: home, tag: "Series margins", score: 0.9, text: `Largest wins in the series: ${parts.join("; ")}.` });

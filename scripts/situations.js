@@ -1235,7 +1235,11 @@ try {
           if (!models.has(gid)) { let mo = null; try { mo = LP.flowModel(JSON.parse(fs.readFileSync(path.join(flowDir, `${gid}.json`), "utf8"))); } catch { /* no file: whole games */ } models.set(gid, mo); }
           return LP.afterLast(models.get(gid), pid, k, count);
         };
-        const args = { rows, names: NAMES, stars: prep.stars || {}, careers, career: careerFile, today, after };
+        // 0.370.163: NBA.com's seconds a player-game, for a run at a minutes level (concepts.js atLeastMinutes)
+        const secs = {};
+        try { const LU = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "lineups.json"), "utf8"));
+          for (const [pi, list] of Object.entries(LU?.secs || {})) { const espn = LU.players?.[pi]?.[2]; if (!espn) continue; for (const [gi, sec] of list) { const gid = LU.games?.[gi]?.[0]; if (gid) (secs[gid] ??= {})[String(espn)] = sec; } } } catch { /* ESPN's minutes stand */ }
+        const args = { rows, names: NAMES, stars: prep.stars || {}, careers, career: careerFile, today, after, secs };
         const sets = { zero: [...C.zeroRunLines(args), ...C.quarterZeroLines(args)], usage: C.usageLines(args), markrec: C.markRecordLines(args), winloss: C.winLossLines(args), q4bench: C.q4BenchLines(args),
           minutes: C.minutesRunLines(args), astto: C.astToLines(args), teamlead: C.teamLeaderLines(args), since: C.sinceLeaderLines(args), trio: C.trioLines(args) };
         for (const L of Object.values(sets)) prep.lines.push(...L);
@@ -2348,11 +2352,16 @@ try {
       // 0.370.12 (the 12/17 review, finding 11): one league tie told by a team among last night's lines and by another among
       // tonight's is one row, the better-ranked, with the other's words under it
       // 0.370.134: saidOnce, a teammate's numbers in his own line and in the injury line
+      // 0.370.163 (the 12/30 home page review, finding 1: "Darryn Peterson among rookies this season, by totals: …" with Peterson
+      // Out): a league-wide find about a player listed Out or Doubtful tonight is about his own numbers, and leaves the page
+      let sitOut = () => false;
+      try { const { injuryStatus } = await import("../src/anticipate/tonight.js"); const injF = path.join(root, "docs", "data", "injuries.json"); const st = injuryStatus(fs.existsSync(injF) ? JSON.parse(fs.readFileSync(injF, "utf8")) : null, watch.today); sitOut = (l) => !!l.player && /^(?:Out|Doubtful)$/.test(st(l.team, l.player) || ""); } catch { /* no report: every find stays */ }
+      const findsOn = withoutTonights(args.prep?.finds || [], b.ranked).filter((l) => !sitOut(l));
       const across = foldAcross(saidOnce(rowsTonight), rowsLast);
       const stream = [...across.a, ...across.b,
           // 0.159.0: a league-wide find about a team playing tonight is already in tonight's lines, under its game: it
           // was listed twice (17 lines on 11/25: "Myles Turner is tied for the 2nd most blocks…" at 226 and at 304).
-          ...withoutTonights(args.prep?.finds || [], b.ranked).map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: "league", text: l.text, ...(l.tb ? { tb: l.tb } : {}),   // 0.347.0
+          ...findsOn.map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: "league", text: l.text, ...(l.tb ? { tb: l.tb } : {}),   // 0.347.0
             ...(() => { const P = { score: l.score, who: whoWeight(l, l.player ? (args.prep?.stars?.[l.player] ?? 0.3) : 0.5), offSlate: -0.45 };
               return { rank: Math.round(Object.values(P).reduce((a, b) => a + b, 0) * 100) / 100, w: compactParts(P) }; })(), from: "find" })),
       ].sort((x, y) => y.rank - x.rank);
@@ -2361,7 +2370,7 @@ try {
         // 0.81: the finder's league list, ordered by surprise.
         // 0.208.6 (the user's 12/1 review of the home page): what tonight's lines already say (word for word, or a title line
         // for the same player and stat) is left out of this box too, as it is from the stream
-        finds: withoutTonights(args.prep?.finds || [], b.ranked).map((l) => ({ l, r: l.score })).sort((a, b) => b.r - a.r)
+        finds: findsOn.map((l) => ({ l, r: l.score })).sort((a, b) => b.r - a.r)
           .slice(0, 8).map(({ l }) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player, text: l.text, game: "" })),
         // 0.147.0: the whole ranked stream for the Spotlight and "Everything else, ranked" (no caps; tonight's lines, last
         // night's lines and the finder's league list in one order).

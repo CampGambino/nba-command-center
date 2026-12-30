@@ -810,7 +810,7 @@ function teamLines(trends, teams, venue = null) {
     if (!teams.has(team)) continue;
     for (const [k, say] of Object.entries(BOX_SAY)) {
       const n = t[k] || 0; if (n < 3) continue;
-      const top = tb[k], longest = top && top.n <= n, other = top && top.team !== team && top.n > n ? `; the NBA's longest this season: ${top.n}, ${[top.team, ...(top.also || [])].join(" and ")}` : "";   // 0.227.0: ties named
+      const top = tb[k], longest = top && top.n <= n, other = top && top.team !== team && top.n > n ? `; the NBA's longest this season: ${top.n}, ${((xs) => (xs.length > 2 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs.join(" and ")))([top.team, ...(top.also || [])])}` : "";   // 0.227.0: ties named; 0.370.163: "DET, BOS and SAS", not "DET and BOS and SAS"
       // 0.213.0: against the longest such runs in a season since 1976-77 (t.hist: the build's clause, history76.js teamRunClause)
       // 0.362.0 (the 12/16 home page review, finding 4: "MIL has made 15+ threes in 7 straight games: the longest such run in
       // the NBA this season" when Memphis had 7 straight in November; the team first in the list was told as alone): a tie
@@ -1089,10 +1089,23 @@ function recordPaceLines(records, teams, stars, today) {
  * two games and who played in neither (src/injuries/history.js carriedOut). He is Out here until the report is in; a row
  * of the report itself always wins.
  */
+// 0.370.163 (the 12/30 home page review, finding 1: Anthony Davis, moved to GSW by ESPN's roster and listed Out "Not With Team"
+// under WAS, had his own splits in HOU @ GSW's card unmarked, and Draymond Green the same in WAS @ TOR's): a player missing under
+// the line's team is looked up by his name across the whole report, when that name is listed once
+class Listed extends Map {
+  get(k) {
+    const v = super.get(k);
+    if (v !== undefined || !this.byName) return v;
+    const n = String(k).slice(String(k).indexOf("|") + 1);
+    return this.byName.get(n) ?? undefined;
+  }
+}
 export function listedMap(injuries, today) {
-  const listed = new Map();
+  const listed = new Listed();
   if (!injuries || !(!injuries.date || !today || injuries.date === today)) return listed;
   for (const p of injuries.players || []) listed.set(`${p.team}|${nameKey(p.name)}`, p.status);
+  listed.byName = new Map();
+  for (const p of injuries.players || []) { const n = nameKey(p.name); if (!n) continue; listed.byName.set(n, listed.byName.has(n) ? null : p.status); }
   const notIn = new Set((injuries.players || []).filter((p) => /not yet submitted/i.test(p.status || "")).map((p) => p.team));
   for (const c of injuries.carried || []) { const k = `${c.team}|${nameKey(c.name)}`; if (notIn.has(c.team) && !listed.has(k)) listed.set(k, "Out"); }
   return listed;
