@@ -4041,7 +4041,7 @@ await bridgeChecks(ok, root);
       "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
       JSON.stringify(res));
     // the running version, moved with each bridge release (v80: 0.303.0)
-    ok(/var VERSION = 124;/.test(br) && /\{"version": 124\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+    ok(/var VERSION = 125;/.test(br) && /\{"version": 125\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
       && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
       "bridge v68: every data download keeps the copy read before when it fails (14 files), and no rotation card is made or ended for a game with no play list");
   }
@@ -11303,7 +11303,7 @@ await bridgeChecks(ok, root);
     // bridge v124 (the user, 12/30: "I need a differentiator for the player for whom the card is about"; "any way to reduce the text
     // in image 1 and 3 and similar posts?"; shown each change: "the image suggested changes are good")
     const B = fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8"), seed = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "seeded-lists.json"), "utf8")).situations;
-    ok((B.match(/font-weight:700/g) || []).length === 1 && (B.match(/' \+ ME_ROW \+ '/g) || []).length === 10 && /var ME_ROW = "font-weight:700;color:#f2c14e;/.test(B)
+    ok((B.match(/font-weight:700/g) || []).length === 2 && (B.match(/' \+ ME_ROW \+ '/g) || []).length === 8 && (B.match(/\(apart \? ME_APART : ME_ROW\)/g) || []).length === 2 && /var ME_ROW = "font-weight:700;color:#f2c14e;/.test(B)
       && !/src \+= \(src \? " · " : ""\) \+ b\.caveat/.test(B) && (B.match(/backHtml: foot\(boardBack\(/g) || []).length === 2
       && seed.find((x) => x.id === "road-100-before-50").end.homeAt === 50 && seed.find((x) => x.id === "ot-down-10").end.final === true
       && /\(\{ id, when, end, text, asOf \}\)/.test(fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8")),
@@ -11337,6 +11337,23 @@ await bridgeChecks(ok, root);
     ok(whole && /liveData\/playbyplay\/playbyplay_\$\{g\.id\}\.json/.test(tool) && /const r2 = G2 \? rotationFromPlays\(G2, box, nbaId, teams\) : null;/.test(tool) && /const FILL = String\(arg\("--fill", ""\)/.test(tool),
       "NBA.com rotations (0.370.165; \"how do we fix these two?\", \"yes\"): OKC @ CHA 12/18 and CHA @ ORL 12/23 have whole rotations (five players for 48 minutes a team, no stint ending before it begins) rebuilt from NBA.com's own play-by-play, with their scoring and shots kept; the pull tries NBA.com's plays when ESPN's do not reproduce the box score",
       JSON.stringify(files.map((j) => [j.id, Object.entries(j.rot).map(([k, r]) => [k, r.length, Math.round(r.reduce((a, s) => a + (s[3] - s[2]), 0))]), String(j.rotFrom).slice(0, 40), j.fillWhy || null, j.incomplete || null])));
+  }
+  {
+    // bridge v125 (the user, 12/31, of "25. Donovan Mitchell · 1,930" in gold under the top five and the dots: "I don't need a golden
+    // highlight for the active player if they are not in the main list … the elipses partitions the main list from the active player")
+    const B = fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8");
+    const fn = (name) => { const i = B.indexOf("\n  function " + name + "("), j = B.indexOf("\n  }\n", i); return i < 0 || j < 0 ? "" : B.slice(i, j + 4); };
+    const con = (name) => (new RegExp("\\n  var " + name + " = [^\\n]*;").exec(B) || [""])[0];
+    let far = "", near = "", inList = "", err = "";
+    try {
+      const make = new Function(con("ME_ROW") + con("ME_APART") + con("LIST_TIES") + con("surname") + con("escH") + fn("listCut") + fn("boardBack") + "\nreturn boardBack;");
+      const board = make(), rows = Array.from({ length: 30 }, (_, i) => ({ name: "Player " + String.fromCharCode(65 + (i % 26)) + i, value: 4000 - i * 100 }));
+      far = board("All-time · 3-pointers", rows, "Donovan Mitchell", 1930); near = board("All-time · 3-pointers", rows, "Donovan Mitchell", 3550); inList = board("All-time · 3-pointers", rows, "Donovan Mitchell", 3850);
+    } catch (e) { err = String(e.message || e); }
+    const mine = (h) => (/<div class="alert-back-play" style="([^"]*)"><span class="abp-time">\d+\.<\/span> Donovan Mitchell/.exec(h) || [])[1];
+    ok(!err && /…<\/div>/.test(far) && mine(far) === "font-weight:700" && !/…<\/div>/.test(near) && /^font-weight:700;color:#f2c14e/.test(mine(near) || "") && /^font-weight:700;color:#f2c14e/.test(mine(inList) || ""),
+      "bridge v125: on a card's back his row is gold when it sits among the list's rows or straight under them, and bold only when the dots set it apart (25th under a top five)",
+      JSON.stringify({ err, far: mine(far), near: mine(near), inList: mine(inList) }));
   }
   const sp = fs.readFileSync(path.join(root, "src", "situations", "splits.js"), "utf8");
   ok(/const down = ptsDown \|\| \(fgDown && wp <= bp\), up = ptsUp \|\| \(fgUp && wp >= bp\);/.test(sp) && /wr <= rate - SPLITS\.bigFg/.test(sp) && !/thDown/.test(sp),
@@ -14941,7 +14958,7 @@ await bridgeChecks(ok, root);
     ten = listCut?.([22, 21, 20, 20, 19, 18, 18, 17, 17, 16, 16, 16, 16, 12], 10), short = listCut?.([3, 2], 5), none = listCut?.([], 5);
   ok(listCut && Number(src[1]) === 10 && tie.shown === 6 && tie.more === 0 && next.shown === 5 && next.more === 0 && !dots(5, next) && dots(6, next) && !dots(4, next)
     && many.shown === 10 && many.more === 2 && !dots(12, many) && dots(13, many) && ten.shown === 10 && ten.more === 3 && short.shown === 2 && short.more === 0 && none.shown === 0
-    && /var cut = listCut\(L\.map\(function \(r\) \{ return r\.v; \}\), 5\);/.test(brs) && /if \(mine >= cut\.shown\) html \+= \(mine > cut\.shown \+ cut\.more \? /.test(brs)
+    && /var cut = listCut\(L\.map\(function \(r\) \{ return r\.v; \}\), 5\);/.test(brs) && /if \(mine >= cut\.shown\) \{ var gap = mine > cut\.shown \+ cut\.more; /.test(brs)
     && /var cut = listCut\(list\.map\(function \(x\) \{ return x\.pts; \}\), rows\);/.test(brs) && !/if \(mine >= 5\) html \+=/.test(brs),
     "bridge v86: a list card's back shows everyone level with its last row (Scottie Barnes and Antonio Davis, both at 405 and 5th: six rows), ten level rows at most and then a count; the dots are written only when rows are left out between the list and his own (6th of a five-row list: no dots; 7th: dots); the season lists follow the same rule",
     JSON.stringify({ tie, next, many, ten, short }));
