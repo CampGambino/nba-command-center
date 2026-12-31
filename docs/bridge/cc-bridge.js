@@ -289,11 +289,16 @@
  */
 (function () {
   "use strict";
-  var VERSION = 124;
+  var VERSION = 125;
   // v124 (the user, 12/30, of a card's back with his row in bold among ten names: "I need a differentiator for the player for
   // whom the card is about. otherwise, they blend into all the other names and its not obvious"; shown gold with a bar and a
   // tinted band: "the image suggested changes are good"): one style for his row on every back.
   var ME_ROW = "font-weight:700;color:#f2c14e;background:rgba(242,193,78,.13);box-shadow:inset 3px 0 0 #f2c14e;padding-left:8px";
+  // v125 (the user, 12/31, of "25. Donovan Mitchell · 1,930" in gold under the top five and the dots: "I don't need a golden
+  // highlight for the active player if they are not in the main list. the example I asked for before was because the active
+  // player blended in with the rest of the list. in this example, the elipses partitions the main list from the active
+  // player"): a row the dots set apart is bold only, as before v124; gold is for a row among the list's rows.
+  var ME_APART = "font-weight:700";
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1845,7 +1850,7 @@ function teamStake(t, g) {
     L.sort(function (a, b) { return b.v - a.v || (a.me ? -1 : 0); });
     var mine = L.findIndex(function (r) { return r.me; });
     var place = function (k) { return L.filter(function (r) { return r.v > L[k].v; }).length + 1; };
-    var line = function (k) { var r = L[k]; return '<div class="alert-back-play"' + (r.me ? ' style="' + ME_ROW + '"' : "") + '><span class="abp-time">' + place(k) + ".</span> " + escH(r.name) + " · <strong>" + r.v.toLocaleString() + (r.al ? "+" : "") + "</strong></div>"; };   // v29.1: "8+" = at least (games missing from our box scores)
+    var line = function (k, apart) { var r = L[k]; return '<div class="alert-back-play"' + (r.me ? ' style="' + (apart ? ME_APART : ME_ROW) + '"' : "") + '><span class="abp-time">' + place(k) + ".</span> " + escH(r.name) + " · <strong>" + r.v.toLocaleString() + (r.al ? "+" : "") + "</strong></div>"; };   // v29.1: "8+" = at least (games missing from our box scores)
     var html = '<div class="alert-back-title">' + escH(title) + "</div>";
     // v86 (the user, 12/14: "scottie barnes tied antonio davis but davis is no longer visible, which is wrong since both
     // are tied for 5th"; and "if the difference between the top and the current player is next in line, then no need to
@@ -1854,7 +1859,7 @@ function teamStake(t, g) {
     var cut = listCut(L.map(function (r) { return r.v; }), 5);
     for (var k = 0; k < cut.shown; k++) html += line(k);
     if (cut.more) html += '<div class="alert-back-play" style="opacity:.6">and ' + cut.more + " more at " + L[cut.shown - 1].v.toLocaleString() + "</div>";
-    if (mine >= cut.shown) html += (mine > cut.shown + cut.more ? '<div class="alert-back-play" style="opacity:.6">…</div>' : "") + line(mine);
+    if (mine >= cut.shown) { var gap = mine > cut.shown + cut.more; html += (gap ? '<div class="alert-back-play" style="opacity:.6">…</div>' : "") + line(mine, gap); }
     return html;
   }
   // v91 (the user, 12/17, of "Cooper Flagg (DAL) — passes Lebron James (#22) in NBA history (list: by a teen)": "this doesnt
@@ -3160,12 +3165,12 @@ function teamStake(t, g) {
   // the all-time mark from NBA Live's own book, when NBA Live has one.
   function seasonBack(title, list, isMe, rowText, rows, foot) {
     var place = function (x) { return list.filter(function (y) { return y.pts > x.pts; }).length + 1; };
-    var row = function (x) { return '<div class="alert-back-play"' + (isMe(x) ? ' style="' + ME_ROW + '"' : "") + '><span class="abp-time">' + place(x) + ".</span> " + escH(rowText(x)) + " · <strong>" + x.pts + "</strong></div>"; };
+    var row = function (x, apart) { return '<div class="alert-back-play"' + (isMe(x) ? ' style="' + (apart ? ME_APART : ME_ROW) + '"' : "") + '><span class="abp-time">' + place(x) + ".</span> " + escH(rowText(x)) + " · <strong>" + x.pts + "</strong></div>"; };
     var cut = listCut(list.map(function (x) { return x.pts; }), rows);   // v86: ties with the last row shown; dots only for rows left out
     var top = list.slice(0, cut.shown), me = list.filter(isMe)[0];
-    var html = '<div class="alert-back-title">' + escH(title) + "</div>" + top.map(row).join("");
+    var html = '<div class="alert-back-title">' + escH(title) + "</div>" + top.map(function (x) { return row(x); }).join("");
     if (cut.more) html += '<div class="alert-back-play" style="opacity:.6">and ' + cut.more + " more at " + top[top.length - 1].pts + "</div>";
-    if (me && top.indexOf(me) < 0) html += (list.indexOf(me) > cut.shown + cut.more ? '<div class="alert-back-play" style="opacity:.6">…</div>' : "") + row(me);
+    if (me && top.indexOf(me) < 0) { var gapS = list.indexOf(me) > cut.shown + cut.more; html += (gapS ? '<div class="alert-back-play" style="opacity:.6">…</div>' : "") + row(me, gapS); }
     (foot || []).forEach(function (f) { html += '<div class="alert-back-play" style="opacity:.75">' + escH(f) + "</div>"; });
     return html;
   }
