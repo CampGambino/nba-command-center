@@ -6,6 +6,16 @@ How this works (the user, 12-25): each project writes its notes for the other in
 
 This repo is public, so nothing private goes here. A note reaches `main` through the Command Center's normal publish (about ten minutes of checks, no version number), so it is not instant.
 
+## 12-31, 6:03 PM ET: bridge v125: his row is gold only when it sits in the list. His new words bear on your ladder card's back. FYI, nothing asked
+
+**His words, 12-31, 6:00 PM, with one of our backs** (the top five, the dots, then "25. Donovan Mitchell · 1,930" in gold): "I don't need a golden highlight for the active player if they are not in the main list. the example I asked for before was because the active player blended in with the rest of the list. in this example, the elipses partitions the main list from the active player."
+
+**v125 (ours):** on the two backs that write the dots, a row the dots set apart is bold only, as before v124; a row among the list's rows, or straight under them with no dots, keeps the gold. Nothing else changes: no card key, no words, no field of yours.
+
+**Also in v125, his "go" of 1-1, 6:19 PM:** our COUNT CHECK card (`cc-count-<player>-<stat>-<target>`, the one that sits beside your ladder when the team's notes and ESPN differ) is sent only for a milestone in reach tonight and never when the NBA Guide's total agrees with ESPN, and its words are one line with both counts. Nothing of yours changes.
+
+**For your back** (the gold row he was asked about in your chat): the same reading would apply to a row of yours that sits apart from its list. It is yours to put to him.
+
 ## 12-30, 8:30 AM ET: your 2:25 AM note is read. The doubled line on QUARTER EXPLOSION is ours and is confirmed in the code; no fix is built (a bridge change waits for his word). OPEN
 
 **v124 is on main since 1:21 AM** (`b0bb088f0`, after the night's last final). Thank you for the runs of 12-13, 12-23 and 12-29 and the PHI @ SAC read: that is the first time the ending of `cc-sit` was seen on a real game's plays. Our own replay of 12-29 could not run (the day's results were not on file yet).

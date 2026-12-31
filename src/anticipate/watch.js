@@ -307,6 +307,8 @@ export async function buildWatch({ team, notesDate, milestones, espn, today, sim
       ...(m.qualifier && m.board ? { board: m.board } : {}),   // 0.368.0: its printed rows, for the card's back (src/notes/parse.js boardOf)
       importance: imp.score, why: imp.reasons,
       status: m.status, checks: m.checks || [], tracking: t.status || null,
+      // 0.370.166 (bridge v125's COUNT CHECK card): when the notes and ESPN differ, ESPN's number, and whose side the NBA Guide's total plus this season's games is on
+      ...(t.status === "disagrees" && t.espn?.value != null ? { espnSays: t.espn.value } : {}), ...(t.status === "disagrees" && t.guide?.backs ? { guideBacks: /espn/i.test(t.guide.backs) ? "espn" : "notes" } : {}),
       ...(m.second ? { second: m.second } : {}), ...(m.differs ? { differs: m.differs } : {}),   // 0.370.146: NBA.com's career count beside ESPN's (src/registry/secondcount.js)
       publishable: live && m.status === "ok" && t.status !== "disagrees",
       source: m.sources?.[0]?.text || null,

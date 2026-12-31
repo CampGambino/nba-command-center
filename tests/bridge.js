@@ -23,7 +23,11 @@ export async function bridgeChecks(ok, root, deps = {}) {
       item({ espnId: "14", player: "Plain Rung", importance: 26 }),              // not a big name: no card
       item({ espnId: "4", player: "Pass Man", kind: "pass", scope: "nba", importance: 15, passing: { player: "Old Guy", rank: 20 }, need: 2, stat: "fg3m", label: "3-pointers" }), // pass: card even below 20
       item({ espnId: "5", player: "Ladder Guy", target: 20000, need: 5 }),        // NBA Live's own ladder: skipped
-      item({ espnId: "6", player: "Count Guy", target: 15000, need: 50, current: 14950, tracking: "disagrees", review: ["notes say 14950, ESPN says 14946"] }), // ladder + disagreement: count note
+      item({ espnId: "6", player: "Count Guy", target: 15000, need: 50, current: 14950, tracking: "disagrees", espnSays: 14946, review: ["notes say 14950, ESPN says 14946"] }), // ladder + disagreement: count note
+      // v125: the same disagreement out of reach tonight, with the NBA Guide on ESPN's side, and with half of the need in hand
+      item({ espnId: "61", player: "Far Guy", target: 15000, need: 50, current: 14950, pTonight: 0, tracking: "disagrees", espnSays: 14951, review: ["notes say 14950, ESPN says 14951"] }),
+      item({ espnId: "62", player: "Guide Guy", target: 15000, need: 50, current: 14950, tracking: "disagrees", espnSays: 14951, guideBacks: "espn", review: ["notes say 14950, ESPN says 14951"] }),
+      item({ espnId: "63", player: "Half Guy", target: 15000, need: 20, current: 14980, pTonight: 0, tracking: "disagrees", espnSays: 14981, review: ["notes say 14980, ESPN says 14981"] }),
       item({ espnId: "7", player: "Bench Guy" }),                                // hasn't played: no card
       item({ espnId: "8", player: "Espn Only", origin: "espn" }),                 // ESPN-only: never
     ] },
@@ -89,7 +93,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
     "NBA Cup": { pts: { floor: 39, games: [{ value: 60 }, { value: 49 }, { value: 39 }] } } };
   const flush = () => new Promise((r) => setTimeout(r, 5));
   const games = [
-    { id: "g1", status: "live", away: { tricode: "LAL", score: 50 }, home: { tricode: "ATL", score: 48 }, boxscore: { away: [pl("1"), pl("2"), pl("3"), pl("4"), pl("5"), pl("6"), pl("7", { min: 0, pts: 0 }), pl("9"), pl("10"), pl("11"), pl("12"), pl("13"), pl("14"), pl("33", { name: "Board Man" }), pl("34", { name: "Glass Man" }),
+    { id: "g1", status: "live", away: { tricode: "LAL", score: 50 }, home: { tricode: "ATL", score: 48 }, boxscore: { away: [pl("1"), pl("2"), pl("3"), pl("4"), pl("5"), pl("6"), pl("61"), pl("62"), pl("63"), pl("7", { min: 0, pts: 0 }), pl("9"), pl("10"), pl("11"), pl("12"), pl("13"), pl("14"), pl("33", { name: "Board Man" }), pl("34", { name: "Glass Man" }),
       pl("30", { name: "Rec Man", ast: 5 }), pl("31", { name: "Cup Man", tpm: 1 }), pl("32", { name: "Far Man", ast: 3 }), pl("40", { name: "Big Night", pts: 58, tpm: 9 }), pl("41", { name: "Warm Hand", pts: 52 })], home: [] } },
     { id: "g2", status: "final", away: { tricode: "SA", score: 100 }, home: { tricode: "PHX", score: 90 }, boxscore: { away: [pl("20"), pl("21")], home: [] } },
   ];
@@ -196,6 +200,13 @@ export async function bridgeChecks(ok, root, deps = {}) {
   ok(has("cc-4-") && /passes Old Guy/.test(t.cards.get(keys.find((k) => k.includes("cc-4-"))).text), "bridge: a pass gets a card and is worded 'passes Old Guy' (needed 2, made 3)");
   ok(!has("cc-5-") && !has("cc-count-5"), "bridge: NBA Live's own ladder milestone is left to NBA Live");
   ok(has("cc-count-6"), "bridge: a ladder total the notes dispute gets a count-check card");
+  {
+    // v125 (the user, 1/1/27, of Harrison Barnes's count-check card, 10 rebounds from 5,000 with no chance of it that night: "what happened here?"; "go")
+    const cc = (id) => t.cards.get(keys.find((k) => k.startsWith("cc-count-" + id + "-")) || "");
+    ok(cc("6") && cc("6").text === "Count Guy (LAL) — 15,000 points: the notes have 14,950, ESPN 14,946" && cc("6").sub === "Command Center · NBA Live's ladder uses ESPN's total" && !cc("61") && !cc("62") && cc("63"),
+      "bridge v125: a count-check card is one line with both counts, and is sent only for a milestone in reach tonight (a 5% chance, or half of what he needs already in hand) and not when the NBA Guide agrees with ESPN",
+      JSON.stringify({ six: cc("6") && [cc("6").text, cc("6").sub], far: !!cc("61"), guide: !!cc("62"), half: !!cc("63") }));
+  }
   ok(!has("cc-7-") && !has("cc-8-"), "bridge: a player who hasn't played, and ESPN-only items: no card");
   ok(has("cc-20-") && !has("cc-21-"), "bridge: a final game shows only what fell in it");
   ok(/SA @ PHX/.test(t.cards.get(keys.find((k) => k.includes("cc-20-"))).gameTag) && /Command Center/.test(t.cards.get(keys.find((k) => k.includes("cc-1-"))).sub), "bridge: cards carry the game and say they come from the Command Center");
@@ -2112,7 +2123,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 124,
+        && r.ctx.CC_BRIDGE.version === 125,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }

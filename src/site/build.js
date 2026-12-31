@@ -178,6 +178,7 @@ export async function buildSite({ entries, games = [], uncounted = [], espn, nba
         passing: i.passing ? { player: i.passing.player ?? (i.passing.rank ? `No. ${i.passing.rank}` : null), rank: i.passing.rank ?? null } : null,
         importance: i.importance, why: i.why,
         publishable, status: i.status, review, tracking: i.tracking,
+        ...(i.espnSays != null ? { espnSays: i.espnSays } : {}), ...(i.guideBacks ? { guideBacks: i.guideBacks } : {}),   // 0.370.166: for bridge v125's COUNT CHECK card
         // 0.140: the chance tonight as recalibrated from the scored nights (src/anticipate/calibrate.js); the
         // simulation's own figure is kept beside it. The saved predictions (what is scored) stay the raw ones.
         pTonight: PLAY_ONLY.has(i.stat) ? i.pTonight ?? null : calibrate(i.pTonight ?? null, calibration), pTonightRaw: i.pTonight ?? null, pNext3: i.pNext3 ?? null, pNext5: i.pNext5 ?? null, eta: i.eta ?? null,
