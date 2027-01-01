@@ -112,12 +112,44 @@ async function standIn(g, teams) {
   }
   let G; try { G = buildStints(...(({ pbp, box: b }) => [pbp, b])(expandFeeds(JSON.parse(fs.readFileSync(flowFile, "utf8"))))); } catch (e) { return { why: `its play-by-play could not be read (${e.message})` }; }
   const r = rotationFromPlays(G, box, nbaId, teams);
-  if (r.bad.length) return { why: `the play-by-play differs from NBA.com's box score (${r.bad.length} difference${r.bad.length === 1 ? "" : "s"} among ${r.n} players: ${r.bad.slice(0, 2).join("; ")})` };
+  if (r.bad.length) {
+    // 0.370.165 (the user, 1/1/27, of the two games this left in the build-check box for two weeks, OKC @ CHA 12/18 and
+    // CHA @ ORL 12/23: "how do we fix these two?"; offered NBA.com's own play-by-play for such a game: "yes"). ESPN's plays
+    // had a substitution wrong in each (one player 133 s short, two 50 s over). THE RULE: when ESPN's plays do not
+    // reproduce NBA.com's box score, NBA.com's own play-by-play for that game is read (two more requests, its plays and
+    // the box score in the plays' own format) and stands in on the same test: every player's seconds and plus-minus equal
+    // to the box score. If it fails too, the reason on file is ESPN's, as before.
+    const why = `the play-by-play differs from NBA.com's box score (${r.bad.length} difference${r.bad.length === 1 ? "" : "s"} among ${r.n} players: ${r.bad.slice(0, 2).join("; ")})`;
+    const pb = await get(`https://cdn.nba.com/static/json/liveData/playbyplay/playbyplay_${g.id}.json`); await sleep(1500);
+    const lb = pb?.game?.actions?.length ? await get(`https://cdn.nba.com/static/json/liveData/boxscore/boxscore_${g.id}.json`) : null; await sleep(1500);
+    let G2 = null; try { if (lb?.game) G2 = buildStints(pb, lb); } catch (e) { console.log(`  ${g.d} ${g.away}@${g.home}: NBA.com's own play-by-play could not be used (${e.message})`); }
+    const r2 = G2 ? rotationFromPlays(G2, box, nbaId, teams) : null;
+    if (!r2 || r2.bad.length) { console.log(`  ${g.d} ${g.away}@${g.home}: NBA.com's own play-by-play ${r2 ? `differs from its box score too (${r2.bad.length}: ${r2.bad.slice(0, 2).join("; ").replace(/ESPN's/g, "NBA.com's")})` : "could not be read"}`); return { why }; }
+    return { rot: r2.rot, n: r2.n, from: `NBA.com's own play-by-play (Game Flow's stints) for ${teams.join(" and ")}, every player's seconds and plus-minus equal to NBA.com's own box score (boxscoretraditionalv3, read ${todayET}); ESPN's play-by-play did not reproduce that box score` };
+  }
   return { rot: r.rot, n: r.n, from: `ESPN play-by-play (Game Flow's stints) for ${teams.join(" and ")}, every player's seconds and plus-minus equal to NBA.com's own box score (boxscoretraditionalv3, read ${todayET})` };
 }
 const BOX_SLACK = 12;   // seconds: NBA.com's box prints each player's whole seconds, so a team's sum can miss five players by a few (mine; it was 0 on 12/7)
 // --types r,pi,p: read only those kinds (a backfill or a test of the playoff path)
 const TYPES = arg("--types", null)?.split(",");
+// 0.370.165: `--fill <NBA.com game id>[,<id>…]` tries the stand-in again for games past their retry days, changes only
+// the rotation in each game's file, and stops there (no other request of the pull is made).
+const FILL = String(arg("--fill", "") || "").split(",").filter(Boolean);
+if (FILL.length) {
+  for (const g of [...games.values()].filter((x) => FILL.includes(String(x.id)))) {
+    const prev = (() => { try { return JSON.parse(fs.readFileSync(fileOf(g), "utf8")); } catch { return null; } })();
+    const lack = prev ? notWhole(prev.rot || {}, [g.home, g.away]) : [];
+    if (!lack.length) { console.log(`  ${g.d} ${g.away}@${g.home}: ${prev ? "nothing is missing from its rotation" : "no file to fill"}`); continue; }
+    const was = lack.map((t) => `${t} ${prev.rot?.[t]?.length ? "broken" : "missing"}`).join(", ");
+    const s = await standIn(g, lack);
+    if (!s.rot) { console.log(`  ${g.d} ${g.away}@${g.home}: not filled: ${s.why}`); continue; }
+    const rot = { ...prev.rot, ...s.rot }, left = new Set(notWhole(rot, [g.home, g.away])), still = (prev.incomplete || []).filter((x) => !x.startsWith("rot ") || left.has(x.slice(4)));
+    const { incomplete: _i, fillWhy: _f, ...rest } = prev;
+    fs.writeFileSync(fileOf(g), JSON.stringify({ ...rest, rot, rotFrom: `${s.from}; NBA.com's rotation: ${was}`, ...(still.length ? { incomplete: still } : {}) }));
+    console.log(`  ${g.d} ${g.away}@${g.home}: NBA.com's rotation is ${was}; filled, equal to NBA.com's box score for all ${s.n} players${still.length ? `; still lacking ${still.join(", ")}` : ""}`);
+  }
+  process.exit(0);
+}
 const todo = [...games.values()].filter((g, i) => i % PN === PK && (!TYPES || TYPES.includes(g.type)) && lacking(g)).slice(0, MAX);
 const again = todo.filter((g) => lacking(g) === "again").length;
 const nPost = [...games.values()].filter((g) => g.type !== "r").length;

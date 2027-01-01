@@ -11326,6 +11326,18 @@ await bridgeChecks(ok, root);
       "a pass on an unchecked notes layout (0.370.164; \"LeBron James: 1 steal from passing Gary Payton (No. 5) in NBA history (not confirmed)\"): confirmed when ESPN has his total and the site's all-time list has the passed player at the notes' number; not for another total, a name off the list, a subset list, a franchise list, a total ESPN disputes, a player still playing or a stat with no list",
       JSON.stringify({ yes, cases }));
   }
+  {
+    // 0.370.165 (the user, 1/1/27, of the build-check box's two games, OKC @ CHA 12/18 and CHA @ ORL 12/23: "how do we fix these
+    // two?"; offered NBA.com's own play-by-play for such a game: "yes"): the two rotations are whole, and the pull has the second try
+    const { brokenRotation } = await import("../src/situations/played.js");
+    const files = ["0022600384", "0022600424"].map((id) => JSON.parse(fs.readFileSync(path.join(root, "history", "nbacom", "2026-27", `g-${id}.json`), "utf8")));
+    const whole = files.every((j) => Object.keys(j.rot).length === 2 && Object.values(j.rot).every((r) => r.length >= 30 && !brokenRotation(r) && Math.round(r.reduce((a, s) => a + (s[3] - s[2]), 0)) === 144000)
+      && /^NBA\.com's own play-by-play/.test(j.rotFrom || "") && !j.fillWhy && !(j.incomplete || []).some((x) => x.startsWith("rot ")) && j.misc && j.shots);
+    const tool = fs.readFileSync(path.join(root, "tools", "fetch-rotations.mjs"), "utf8");
+    ok(whole && /liveData\/playbyplay\/playbyplay_\$\{g\.id\}\.json/.test(tool) && /const r2 = G2 \? rotationFromPlays\(G2, box, nbaId, teams\) : null;/.test(tool) && /const FILL = String\(arg\("--fill", ""\)/.test(tool),
+      "NBA.com rotations (0.370.165; \"how do we fix these two?\", \"yes\"): OKC @ CHA 12/18 and CHA @ ORL 12/23 have whole rotations (five players for 48 minutes a team, no stint ending before it begins) rebuilt from NBA.com's own play-by-play, with their scoring and shots kept; the pull tries NBA.com's plays when ESPN's do not reproduce the box score",
+      JSON.stringify(files.map((j) => [j.id, Object.entries(j.rot).map(([k, r]) => [k, r.length, Math.round(r.reduce((a, s) => a + (s[3] - s[2]), 0))]), String(j.rotFrom).slice(0, 40), j.fillWhy || null, j.incomplete || null])));
+  }
   const sp = fs.readFileSync(path.join(root, "src", "situations", "splits.js"), "utf8");
   ok(/const down = ptsDown \|\| \(fgDown && wp <= bp\), up = ptsUp \|\| \(fgUp && wp >= bp\);/.test(sp) && /wr <= rate - SPLITS\.bigFg/.test(sp) && !/thDown/.test(sp),
     "splits (0.205.0, 0.206.0; Quickley's 3rd quarters, 4.9 against 4.4: \"there is barely any difference\"; then \"also field goal percentage will be something to monitor\"): his points have to move, or his field-goal percentage by 15 points with his points not the other way; threes alone are no line", "");

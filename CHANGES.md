@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.165 (2027-01-01): the two games in the build-check box are filled from NBA.com's own play-by-play
+
+- **What:** `tools/fetch-rotations.mjs` `standIn`: when NBA.com's rotation for a game is broken and ESPN's play-by-play does not reproduce NBA.com's box score, the pull now reads NBA.com's own play-by-play for that game (two more requests: its plays and the box score in the plays' format, from cdn.nba.com) and stands it in on the same test, every player's seconds and plus-minus equal to the box score. New `--fill <game id,…>` tries a stand-in again for a game past its retry days and changes only its rotation. Run for OKC @ CHA 12/18 (0022600384) and CHA @ ORL 12/23 (0022600424): both filled, 21 and 23 players equal to the box score, five players for 48 minutes a team (`[data]` commit).
+- **Why:** the user, 1/1/27, 4:46 PM, of the two games in the home page's build-check box since 12/18 and 12/23: "how do we fix these two?"; told ESPN's plays had a substitution wrong in each (Jared McCain 133 seconds short; Desmond Bane and Jalen Suggs 50 over), that NBA.com's rotations were still broken that afternoon, and offered NBA.com's own play-by-play for the two games and as the pull's rule for a game in this state: "yes".
+- **Test:** 1 new, failing on the old files: both games' rotations are whole with their scoring and shots kept, and the tool has the second try. Suite without the notes PDFs 2,057 passed, 0 failed.
+- **Requests to NBA.com for this, all on 1/1:** 15 in all: 2 rotations (asked again, still broken), 8 box scores (each game in two formats, for a trial and for the run), 4 play-by-play files (trial and run) and the season's game list once.
+- **Unproven / not done:** the first build after this should show no build-check line for either game, and Lineups should have both games for CHA, OKC and ORL. The second try has run only on these two games. If NBA.com's plays fail too, the line stays and still asks for a Basketball-Reference box score.
+
 ## 0.370.164 (2027-01-01): a pass on an unchecked notes layout is confirmed by the site's own all-time list
 
 - **What:** new `src/site/passcheck.js` `passSecond`, used where `src/site/build.js` decides what is publishable. On a team whose notes layout has not been hand-checked (24 of 30), a pass was never publishable, because the other player's total was only what the parser read. It now is when ESPN confirms his own total, the list is an NBA career list with no subset, and the passed player is on the site's own all-time list for that stat (`src/data/career-leaders-2026-11-11.json`) with exactly the notes' total and is not on a current roster (by his name as written: Gary Payton II does not make Gary Payton active). The item's review line says how it was confirmed.
