@@ -1,6 +1,7 @@
 import { seasonFile } from "../season.js";
 import { calibrate, PLAY_ONLY } from "../anticipate/calibrate.js";
 import { sameName, nameKey } from "../notes/names.js";
+import { passSecond, exactName } from "./passcheck.js";
 import fs from "node:fs";
 import path from "node:path";
 import { parseNotes } from "../notes/parse.js";
@@ -88,10 +89,14 @@ export async function buildSite({ entries, games = [], uncounted = [], espn, nba
   } catch { /* no guide totals: a difference stays a count check */ }
   // 0.146.0: the man a pass is against, when he still adds to his total (src/anticipate/rivals.js), from this season's
   // team files as the last build left them (this step runs before situations.js rewrites them).
-  let rivalOf = null;
+  let rivalOf = null, activeKeys = new Set();
+  // 0.370.164: the site's own all-time lists, the second source for a pass on an unchecked notes layout (passcheck.js)
+  let leaders = null;
+  try { const lf = fs.readdirSync(path.join(root, "src", "data")).filter((f) => /^career-leaders-\d{4}-\d\d-\d\d\.json$/.test(f)).sort().pop(); if (lf) leaders = JSON.parse(fs.readFileSync(path.join(root, "src", "data", lf), "utf8")); } catch (err) { console.error(`all-time lists not read (a pass on an unchecked layout stays unconfirmed): ${err.message}`); }
   try {
     const dir = path.join(root, "docs", "data", "teams");
     const teamFiles = Object.fromEntries(fs.readdirSync(dir).filter((f) => /^[A-Z]{3}\.json$/.test(f)).map((f) => [f.slice(0, 3), JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"))]));
+    activeKeys = new Set(Object.values(teamFiles).flatMap((t) => Object.values(t.names || {})).map(exactName));
     const tonightTeams = new Set(games.flatMap((g) => [g.homeTri, g.awayTri]).filter(Boolean));
     const statusOf = (name, tri) => report?.rows?.find((r) => r.team === tri && sameName(r.name, name))?.status ?? null;
     const { rivalLookup } = await import("../anticipate/rivals.js");
@@ -153,8 +158,13 @@ export async function buildSite({ entries, games = [], uncounted = [], espn, nba
         // ESPN can confirm the player's own total. For a round number that is the
         // whole milestone; for a pass, the other player's total (the target) is
         // still only what the unchecked parser read.
-        if (!(i.tracking === "confirmed" || i.tracking === "corrected") || i.kind !== "round") publishable = false;
-        review = [...(review || []), `${e.team}'s notes layout hasn't been hand-checked yet: only round-number totals ESPN confirms are publishable`];
+        // 0.370.164: or a pass whose other number the site's own all-time list confirms (passcheck.js)
+        const second = passSecond(i, leaders, (n) => activeKeys.has(exactName(n)));
+        if (second) review = [...(review || []), `${e.team}'s notes layout hasn't been hand-checked; confirmed another way: ESPN has his total and the site's all-time list${second.asOf ? ` (through ${second.asOf})` : ""} has ${second.name} at ${second.total.toLocaleString("en-US")}`];
+        else {
+          if (!(i.tracking === "confirmed" || i.tracking === "corrected") || i.kind !== "round") publishable = false;
+          review = [...(review || []), `${e.team}'s notes layout hasn't been hand-checked yet: only round-number totals ESPN confirms are publishable`];
+        }
       }
       return {
         player: i.player, espnId: i.espnId, nbaId: i.nbaId ?? null, origin: i.origin, stat: i.stat, label: i.label, kind: i.kind, scope: i.scope,

@@ -11310,6 +11310,22 @@ await bridgeChecks(ok, root);
       "bridge v124: his row on a card's back has one style in all ten places (gold, a bar, a band), a feat board's standing note is on the back and not in the small print, and each looked-up situation says what settles it, passed through by the build",
       "");
   }
+  {
+    // 0.370.164 (the user, 1/1/27, of "LeBron James: 1 steal from passing Gary Payton (No. 5) in NBA history (not confirmed)":
+    // "how do we fix these two?"): a pass on an unchecked notes layout is confirmed by the site's own all-time list
+    const { passSecond, exactName } = await import("../src/site/passcheck.js");
+    const lf = fs.readdirSync(path.join(root, "src", "data")).filter((f) => /^career-leaders-\d{4}-\d\d-\d\d\.json$/.test(f)).sort().pop(), leaders = JSON.parse(fs.readFileSync(path.join(root, "src", "data", lf), "utf8"));
+    const lebron = { kind: "pass", scope: "nba", stat: "stl", tracking: "confirmed", target: 2446, passing: { player: "Gary Payton", rank: 5 } }, roster = new Set(["Chris Paul", "LeBron James", "Gary Payton II"].map(exactName)), active = (n) => roster.has(exactName(n));   // his son is on a roster; he is not
+    const yes = passSecond(lebron, leaders, active), cases = {
+      wrongTotal: passSecond({ ...lebron, target: 2447 }, leaders, active), notOnList: passSecond({ ...lebron, passing: { player: "Gary Peyton Jr. II" } }, leaders, active),
+      subset: passSecond({ ...lebron, qualifier: "BY A TEEN" }, leaders, active), franchise: passSecond({ ...lebron, scope: "franchise" }, leaders, active),
+      espnDisagrees: passSecond({ ...lebron, tracking: "disagrees" }, leaders, active), round: passSecond({ ...lebron, kind: "round" }, leaders, active),
+      stillPlaying: passSecond({ ...lebron, target: 2729, passing: { player: "Chris Paul" } }, leaders, active), noList: passSecond({ ...lebron, stat: "pts" }, leaders, active) };
+    const bs = fs.readFileSync(path.join(root, "src", "site", "build.js"), "utf8");
+    ok(yes && yes.name === "Gary Payton" && yes.total === 2445 && Object.values(cases).every((x) => x === null) && /const second = passSecond\(i, leaders, /.test(bs) && /if \(second\) review = /.test(bs),
+      "a pass on an unchecked notes layout (0.370.164; \"LeBron James: 1 steal from passing Gary Payton (No. 5) in NBA history (not confirmed)\"): confirmed when ESPN has his total and the site's all-time list has the passed player at the notes' number; not for another total, a name off the list, a subset list, a franchise list, a total ESPN disputes, a player still playing or a stat with no list",
+      JSON.stringify({ yes, cases }));
+  }
   const sp = fs.readFileSync(path.join(root, "src", "situations", "splits.js"), "utf8");
   ok(/const down = ptsDown \|\| \(fgDown && wp <= bp\), up = ptsUp \|\| \(fgUp && wp >= bp\);/.test(sp) && /wr <= rate - SPLITS\.bigFg/.test(sp) && !/thDown/.test(sp),
     "splits (0.205.0, 0.206.0; Quickley's 3rd quarters, 4.9 against 4.4: \"there is barely any difference\"; then \"also field goal percentage will be something to monitor\"): his points have to move, or his field-goal percentage by 15 points with his points not the other way; threes alone are no line", "");
