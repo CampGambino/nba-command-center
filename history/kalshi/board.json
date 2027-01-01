@@ -8,7 +8,7 @@
   "KXNBAWINS": {
    "title": "Pro Basketball Win Totals",
    "events": 30,
-   "markets": 277
+   "markets": 275
   },
   "KXNBAWINMARGIN": {
    "title": "NBA Win Margin",
@@ -223,7 +223,7 @@
   "KXNBAPTSPROT": {
    "title": "NBA Player Points Protected",
    "events": 6,
-   "markets": 232
+   "markets": 233
   },
   "KXNBAPTSLEADER": {
    "title": "NBA Game Points Leader",
@@ -233,7 +233,7 @@
   "KXNBAPTS": {
    "title": "NBA Player Points",
    "events": 6,
-   "markets": 232
+   "markets": 233
   },
   "KXNBAPRAPROT": {
    "title": "Pts + Reb + Ast Protected",
@@ -718,28 +718,28 @@
  },
  "favorites": {
   "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
-  "KXNBAWEST1SEED-26": "San Antonio 73%",
+  "KXNBAWEST1SEED-26": "San Antonio 74%",
   "KXNBAWEST-27": "San Antonio 41%",
+  "KXNBASOUTHEAST-26": "Miami 48%",
   "KXNBASOUTHWEST-26": "San Antonio 84%",
-  "KXNBASOUTHEAST-26": "Miami 49%",
   "KXNBASIXTH-27": "Payton Pritchard 36%",
-  "KXNBAROY-27": "Darius Acuff Jr. 44%",
+  "KXNBAROY-27": "Darius Acuff Jr. 42%",
   "KXNBARECORD-27BEST": "San Antonio 59%",
-  "KXNBARECORD-27WORST": "Sacramento 55%",
+  "KXNBARECORD-27WORST": "Sacramento 60%",
   "KXNBAPACIFIC-26": "Los Angeles L 87%",
-  "KXNBANORTHWEST-26": "Minnesota 45%",
+  "KXNBANORTHWEST-26": "Minnesota 43%",
   "KXNBAMVP-27": "Victor Wembanyama 69%",
   "KXNBAMIMP-27": "Davion Mitchell 21%",
   "KXNBAFINMVP-27": "Victor Wembanyama 27%",
   "KXNBAEXEC-27": "Zach Kleiman 33%",
   "KXNBAEFINMVP-27": "Tyrese Haliburton 6%",
-  "KXNBAEAST1SEED-26": "Boston 73%",
-  "KXNBADPOY-27": "Victor Wembanyama 81%",
+  "KXNBAEAST1SEED-26": "Boston 74%",
   "KXNBACOY-27": "Tuomas Iisalo 27%",
+  "KXNBADPOY-27": "Victor Wembanyama 81%",
   "KXNBACLUTCH-27": "Luka Dončić 28%",
+  "KXNBACONF-27": "Western Conference 61%",
   "KXNBAEAST-27": "Boston 30%",
   "KXNBACENTRAL-26": "Detroit 80%",
-  "KXNBACONF-27": "Western Conference 61%",
   "KXNBAATLANTIC-26": "Boston 85%",
   "KXNBA-27": "San Antonio 28%"
  }
