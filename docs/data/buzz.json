@@ -1,139 +1,148 @@
 {
- "id": "2026-12-30",
- "date": "2026-12-30",
- "generatedAt": "2026-12-31T13:18:36.027Z",
+ "id": "2026-12-31",
+ "date": "2026-12-31",
+ "generatedAt": "2027-01-01T13:19:49.705Z",
  "searched": [
-  "AP game recaps for all six 12/30 games (ESPN summary API, article.story)",
-  "Boston Globe: Celtics beat Bulls for 13th straight",
-  "Flashscore USA: NBA recap, December 30, 2026",
-  "GMA/Headtopics roundup of 12/30 (its 130-124 Celtics score is wrong; not used for scores)",
-  "Web search for NBA.com Starting 5 (no 12/30 edition turned up; older nights and last season's pages not used)",
-  "Play-by-play (docs/data/flow) for NYK at UTA"
+  "AP game recaps for all nine 12/31 games (ESPN summary API, article.story)",
+  "ClutchPoints preview, 12/30: Wembanyama one game from Gervin's Spurs record",
+  "Newsweek on Karl-Anthony Towns' double-double run (undated; used only for context)",
+  "Web searches for NBA.com Starting 5 and 12/31 roundups (no 12/31 edition turned up; last season's pages not used)",
+  "ESPN box score team totals for ORL at IND (assists)"
  ],
- "summary": "A six-game Wednesday: Boston won its 13th straight to finish December 12-0, New Orleans lost its ninth in a row, and the Knicks opened 11-for-11 on the way to a 44-point first quarter. Of 14 claims, all were true by our data; 11 were on the site or an NBA Live card, 1 was an ordinary team stretch, and 2 were missed: RJ Barrett's third straight 25-point game and Jabari Smith Jr. reaching 600 career threes.",
+ "summary": "A nine-game New Year's Eve: Victor Wembanyama's 19th straight 25-point game broke George Gervin's Spurs record in a seventh straight San Antonio win, Shai Gilgeous-Alexander scored 40 again, Milwaukee lost its 12th in a row and New Orleans its 10th. Of 15 claims, 14 were true by our data and one was wrong (AP's 37 Magic assists; our box score has 40). 12 were on the site or an NBA Live card, 1 was an ordinary team stretch, and 2 were missed: Luka Doncic's 19th 30-point game and Stephon Castle tying his career high in assists.",
  "items": [
   {
-   "claim": "Boston beat Chicago for its 13th straight regular-season win, its longest run since a 16-game streak in 2017-18",
-   "team": "BOS",
-   "source": "AP recap, Celtics 115-100 at Bulls",
+   "claim": "Victor Wembanyama scored 25+ for the 19th straight game, breaking George Gervin's Spurs record",
+   "player": "Victor Wembanyama",
+   "team": "SAS",
+   "source": "AP recap, Spurs 115-93 at Hornets; ClutchPoints preview 12/30",
+   "url": "https://clutchpoints.com/nba/san-antonio-spurs/spurs-news-victor-wembanyama-has-chance-to-break-george-gervin-franchise-record-vs-hornets",
    "verdict": "true",
    "ours": "found",
-   "note": "Box scores: 13 straight wins since 11/30 (last loss 11/29 at SAS); 25-8. Before the game: briefing 'BOS has won 12 straight: a win tonight would be its first 13-game winning streak since 2017-18 (Nov. 2017)'. After: prep 'Jayson Tatum over BOS's 13-game winning streak'."
+   "note": "Box scores: 25+ in every game since 11/15 at UTA, 19 straight (31 last night). Before the game: briefing top #2 'Victor Wembanyama: 25+ points in 18 straight games'; after: briefing top #1 '25+ points in 19 straight games'; Streaks & outliers (trends.json streaks, pts25, 19 since 11/15). Gervin's 1979-80 mark reaches past our data."
   },
   {
-   "claim": "The Celtics went unbeaten through December, 12-0 in the regular season",
-   "team": "BOS",
-   "source": "Boston Globe; Flashscore USA recap",
-   "url": "https://www.bostonglobe.com/2026/12/30/sports/celtics-bulls-payton-pritchard/",
+   "claim": "San Antonio won its seventh straight and moved to 30-6",
+   "team": "SAS",
+   "source": "AP recap, Spurs 115-93 at Hornets",
    "verdict": "true",
    "ours": "found",
-   "note": "Box scores: 12-0 in December (12/2 to 12/30). Before the game: briefing top #5 'BOS is 11-0 in December, the best such record in the NBA' and 'BOS is 12-0 since 11/30'. The franchise's 'second unbeaten month' part (1959) reaches past our data."
+   "note": "Box scores: 7 straight wins since the 12/18 loss to CHI; 30-6 (17-2 on the road). Before the game: briefing 'SAS: won 6 straight'; after: briefing 'SAS: won 7 straight'."
   },
   {
-   "claim": "Detroit handed New Orleans its ninth straight loss",
+   "claim": "Charlotte's five-game winning streak ended; it was only the Hornets' second loss in 11 games",
+   "team": "CHA",
+   "source": "AP recap, Spurs 115-93 at Hornets",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box scores: W5 from 12/21 ended; 9-2 in the last 11 (14-19). After: prep 'CHA's 5-game winning streak ended 12/31: lost to SAS 93-115'; teamlive.json runs carried the 5-game streak (NBA Live: TEAM STREAK ENDS)."
+  },
+  {
+   "claim": "Stephon Castle's 14 assists tied his career high",
+   "player": "Stephon Castle",
+   "team": "SAS",
+   "source": "AP recap, Spurs 115-93 at Hornets",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Career logs: 14 on 3/21/25 vs PHI; 14 again on 12/15/26 at CLE; 14 last night (with 28 points). Streaks & outliers lists him ('14 assists (averages 6.9)') but doesn't say it ties his career high; NBA Live's CAREER HIGH card skips ties.",
+   "cut": "Streaks & outliers: when a listed stat equals the player's career high, say 'ties his career high' (it says so for some entries but not this one)"
+  },
+  {
+   "claim": "Dyson Daniels had seven steals against Milwaukee and leads the NBA with 102",
+   "player": "Dyson Daniels",
+   "team": "ATL",
+   "source": "AP recap, Hawks 128-111 over Bucks",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box scores: 7 steals (10 pts, 11 reb); 102 this season, first in the NBA (Thybulle next, 80). Career high is 8 (12/23/24), so no career high. After: briefing 'Dyson Daniels: 5+ steals for the 8th time this season, the most in the NBA'; records.json titles: steals leader at 3.1 a game, 'would be his 2nd steals title'."
+  },
+  {
+   "claim": "Milwaukee lost its 12th straight game",
+   "team": "MIL",
+   "source": "AP recap, Hawks 128-111 over Bucks",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box scores: 12 straight losses (5-30; 1-17 on the road). Before the game: briefing 'MIL: lost 11 straight'; after: 'MIL: lost 12 straight'."
+  },
+  {
+   "claim": "Donovan Mitchell scored a season-high 42 as the Cavaliers beat the Clippers",
+   "player": "Donovan Mitchell",
+   "team": "CLE",
+   "source": "AP recap, Cavaliers 135-123 over Clippers",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box scores: 42 on 16-26; his previous season high was 39. Streaks & outliers: '42 points (averages 25.2, season high (previous 39))'."
+  },
+  {
+   "claim": "Orlando had a season-high 37 assists at Indiana, 13 of them by Jalen Suggs",
+   "player": "Jalen Suggs",
+   "team": "ORL",
+   "source": "AP recap, Magic 135-110 at Pacers",
+   "verdict": "wrong",
+   "ours": "found",
+   "note": "Our box score (and ESPN's team totals) has 40 assists, not 37; it is their season high (previous 34, 11/28 vs WAS). Suggs' 13 is right and a career high (previous 12). After: briefing 'The Magic had 40 assists vs the Pacers: their most this season'; Streaks & outliers: Suggs '13 assists, career high (previous 12)'; NBA Live: CAREER HIGH."
+  },
+  {
+   "claim": "Luka Doncic reached 30 points for the 19th time this season and the fifth time in his last six games",
+   "player": "Luka Dončić",
+   "team": "LAL",
+   "source": "AP recap, Lakers 116-111 at Pelicans",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Box scores: 19 30-point games in 27 (42, 42, 39, 24, 40, 36 in the last six); second in the NBA behind Shai Gilgeous-Alexander (21), ahead of Booker and Wembanyama (17). The site counts 30-point games for Wembanyama ('17 30-point games this season') and others but has no line for Doncic; Streaks & outliers has only his 2-game 30+ run.",
+   "cut": "A line for the league's top players in 30-point games this season (count, NBA rank, and N of his last M), not just for those with a team-total or career comparison"
+  },
+  {
+   "claim": "New Orleans lost its 10th straight game",
    "team": "NOP",
-   "source": "AP recap, Pistons 115-97 over Pelicans",
+   "source": "AP recap, Lakers 116-111 at Pelicans",
    "verdict": "true",
    "ours": "found",
-   "note": "Box scores: NOP has lost 9 straight (8-27). Before the game: briefing 'NOP: lost 8 straight'; after: briefing 'NOP: lost 9 straight'."
+   "note": "Box scores: 10 straight losses (8-28), 10 straight at home. Before the game: briefing 'NOP: lost 9 straight' and 'The Pelicans have lost 9 straight at home (since 11/18)'."
   },
   {
-   "claim": "The Pistons have won three straight and four of their last five",
-   "team": "DET",
-   "source": "AP recap, Pistons 115-97 over Pelicans",
+   "claim": "The Lakers have won three straight and eight of their last 10",
+   "team": "LAL",
+   "source": "AP recap, Lakers 116-111 at Pelicans",
    "verdict": "true",
    "ours": "ordinary",
-   "rule": "a 20-13 team shows a latest stretch as lopsided as 4-1 in 5 about 99 times in 100 when its results are shuffled; the line is made at 25 times in 100 or rarer",
-   "note": "Box scores: W-L-W-W-W in the last five (20-13)."
+   "rule": "a 26-8 team shows a latest stretch as lopsided as 8-2 in 10 about 100 times in 100 when its results are shuffled; the line is made at 25 times in 100 or rarer",
+   "note": "Box scores: W-W-W-W-W-L-L-W-W-W in the last ten (26-8)."
   },
   {
-   "claim": "Phoenix has won seven of its last nine games",
-   "team": "PHX",
-   "source": "AP recap, Suns 123-117 over 76ers",
+   "claim": "Sacramento lost its sixth straight and fell to 2-17 at home",
+   "team": "SAC",
+   "source": "AP recap, Nets 129-105 at Kings",
    "verdict": "true",
    "ours": "found",
-   "note": "Box scores: 7-2 in the last nine (17-16). After the game: briefing/prep 'PHX is 7-2 since 12/14; it went 1-7 in the 8 games before that'."
+   "note": "Box scores: 6 straight losses (4-28), 2-17 at home. Before the game: briefing 'SAC: lost 5 straight'; after: briefing lastNight 'The Kings are 2-17 at home: the Kings' first since at least 1973-74'."
   },
   {
-   "claim": "Chicago lost for the fifth time in six games",
-   "team": "CHI",
-   "source": "AP recap, Celtics 115-100 at Bulls",
+   "claim": "Shai Gilgeous-Alexander scored 40 for the second straight game as Oklahoma City won its fifth in a row",
+   "player": "Shai Gilgeous-Alexander",
+   "team": "OKC",
+   "source": "AP recap, Thunder 114-109 over Heat",
    "verdict": "true",
    "ours": "found",
-   "note": "Box scores: 1-5 in the last six (13-20). After the game: prep 'CHI is 1-5 since 12/19; it went 11-6 in the 17 games before that'."
+   "note": "Box scores: 38, 40, 40 since 12/25; OKC 5 straight wins, 9-2 since 12/10. After: briefing '40+ points for the 6th time this season, 3rd-most in the NBA' and prep '35+ points in 3 straight games'; before: briefing 'OKC: won 4 straight'; NBA Live: 30-point game streak (3+)."
   },
   {
-   "claim": "RJ Barrett scored a season-high 35 points in Toronto's win over Washington",
-   "player": "RJ Barrett",
-   "team": "TOR",
-   "source": "AP recap, Raptors 113-100 over Wizards",
+   "claim": "Karl-Anthony Towns posted his 32nd straight double-double to open the season (24 and 20)",
+   "player": "Karl-Anthony Towns",
+   "team": "NYK",
+   "source": "AP recap, Suns 121-102 over Knicks",
    "verdict": "true",
    "ours": "found",
-   "note": "Box: 35 pts on 12-20 FG, 9-13 FT; previous season high 31. Streaks & outliers: 35 points, season high (previous 31)."
+   "note": "Box scores: a double-double in all 32 of his games this season; 20 rebounds ties his season high. Before the game: briefing 'double-double in 35 straight games … going back to last season'; after: briefing 'a double-double for the 32nd time this season, the most in the NBA'; NBA Live: double-double streak (15+)."
   },
   {
-   "claim": "Barrett topped 25 points for a third straight game, his longest such run this season",
-   "player": "RJ Barrett",
-   "team": "TOR",
-   "source": "AP recap, Raptors 113-100 over Wizards",
-   "verdict": "true",
-   "ours": "missed",
-   "cut": "a player's longest run of 25-point games this season when he extends it (3+ games), for players who aren't regular 25-point scorers",
-   "note": "Box scores: 28, 27, 35 in his last three; no earlier run of 25+ longer than one game this season. No line on the site or NBA Live card (NBA Live's 20-point streak bar is 60)."
-  },
-  {
-   "claim": "Miles Bridges scored a season-high 33 on 11-of-14 shooting with six 3-pointers",
-   "player": "Miles Bridges",
-   "team": "PHX",
-   "source": "AP recap, Suns 123-117 over 76ers",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Box: 33 pts, 11-14 FG, 6-8 3PT. Streaks & outliers: 33 points season high (previous 26), 6 threes season high (previous 4). After the game: briefing 'Devin Booker (36) and Miles Bridges (33) scored 35+ and 30+ for the Suns'."
-  },
-  {
-   "claim": "Devin Booker scored 20 points in the first quarter on the way to 36",
+   "claim": "Devin Booker scored 37, coming in at 34.1 points a game over his previous nine",
    "player": "Devin Booker",
    "team": "PHX",
-   "source": "AP recap, Suns 123-117 over 76ers",
+   "source": "AP recap, Suns 121-102 over Knicks",
    "verdict": "true",
    "ours": "found",
-   "note": "Quarter lines: Booker 20 in the 1st (6-9 FG, 2-3 3PT, 6-7 FT), 36 in all. NBA Live: 15+ points in a quarter card."
-  },
-  {
-   "claim": "Jayson Tatum scored 18 of his 24 points in the third quarter, with 10 assists",
-   "player": "Jayson Tatum",
-   "team": "BOS",
-   "source": "AP recap; Flashscore USA recap",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Quarter lines: Tatum 6, 0, 18 (5-7 FG, 2-4 3PT, 6-8 FT in the 3rd), 0 in the 4th; 24 pts, 10 ast. NBA Live: 15+ points in a quarter card."
-  },
-  {
-   "claim": "The Knicks made their first 11 shots and scored 44 points in the first quarter at Utah",
-   "team": "NYK",
-   "source": "AP recap, Knicks 115-111 at Jazz",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Play-by-play: NYK's first miss came at 5:27 of the 1st after 11 straight makes (26-17); quarters 44-23-17-31. After the game: briefing 'The Knicks scored 44 in the 1st quarter vs UTA, their most in a quarter this season (previous high: 43)'. NBA Live: 8 straight team makes card."
-  },
-  {
-   "claim": "Jabari Smith Jr. scored 28 on 11-of-17 shooting and reached 600 career 3-pointers",
-   "player": "Jabari Smith Jr.",
-   "team": "HOU",
-   "source": "AP recap, Warriors 106-105 over Rockets",
-   "verdict": "true",
-   "ours": "missed",
-   "cut": "a 'nearing a round career number' line for threes below the guide's 2,000 floor (every 100), as the briefing already gives for points and rebounds from team notes",
-   "note": "Career logs: 533 threes through 2025-26, 65 this season before the game (598), 4 last night: 602. Box: 28 pts, 11-17 FG, 4-6 3PT. Before the game the briefing's milestone lines had no Smith entry; NBA Live's threes milestones start at 1,000."
-  },
-  {
-   "claim": "Nic Claxton grabbed 12 rebounds and passed 3,000 for his career",
-   "player": "Nic Claxton",
-   "team": "CHI",
-   "source": "AP recap, Celtics 115-100 at Bulls",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Career logs and box scores: 2,997 before the game + 12 = 3,009 (AP's 3,010 follows the team notes' 2,998). Before the game: briefing 'Nic Claxton: 2 rebounds from 3,000 career rebounds (the team's notes say 2,998, ESPN 2,997)'."
+   "note": "Box scores: 307 points in the nine games 12/14-12/30 (34.1); 37 last night, his 4th straight 30-point game and 10th straight with 25+. Streaks & outliers: 30+ in 4 straight, 25+ in 10 straight; prep 'Since 11/20, Devin Booker leads the league in total points'; NBA Live: 30-point game streak (3+)."
   }
  ]
 }
