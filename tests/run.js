@@ -11361,13 +11361,30 @@ await bridgeChecks(ok, root);
       && !top.has("BOS@SAC") && !top.has("NEW@OKC") && !top.has("ORL@DAL") && /2nd and 3rd best records/.test(top.get("BOS@OKC").why) && /tied for the league's 4th-best record/.test(top.get("NYK@DEN").why),
       "both teams near the top (0.370.169): both among the league's 6 best records 0.3, both among its 10 best 0.15, a tie shares the better place, and a team under 15 games played earns nothing",
       JSON.stringify([[...P].map(([k, v]) => [k, v.place]), [...top]]));
-    const pgm = (d, team, opp) => ({ d, team, opp });
-    const R = GW.returnGames({ names: { a: "Jalen Green", b: "Dejounte Murray", c: "Devin Booker", d: "Nikola Jokić" }, games: [{ away: "NOP", home: "PHX" }, { away: "DEN", home: "NYK" }],
-      pg: { a: [pgm("2026-11-01", "NOP", "LAL"), pgm("2026-12-10", "PHX", "DAL")], b: [pgm("2026-11-01", "PHX", "LAL"), pgm("2026-12-10", "NOP", "PHX"), pgm("2026-12-20", "NOP", "DAL")], c: [pgm("2026-11-01", "PHX", "NOP")], d: [pgm("2026-11-01", "DEN", "NYK")] } });
-    ok(R.size === 2 && R.get("PHX|jalen green")?.w === 0.4 && R.get("PHX|jalen green").first && R.get("PHX|jalen green").from === "NOP" && R.get("PHX|jalen green").left === "2026-11-01" && R.get("NOP|dejounte murray")?.w === 0.15 && !R.get("NOP|dejounte murray").first
+    // 0.370.170 (the user, 1/2/27, 1:32 AM: "return games should include players facing former teams, even ones they weren't on this
+    // season. for example, jaylen brown facing the celtics. it's more of a storyline when the player is returning to the town of the
+    // former team … it also matters more for the first game, so denadre jordan playing the clippers doesn't matter as much at this point
+    // … big names first game against former team in that team's city are of most importance in comparison to all the permutations")
+    const pgm = (d, team, opp, home = true, neutral = false) => ({ d, team, opp, home: home && !neutral, ...(neutral ? { neutral: 1 } : {}) });
+    const rNames = { jb: "Jaylen Brown", pg13: "Paul George", dj: "DeAndre Jordan", jg: "Jalen Green", kl: "Kawhi Leonard", nj: "Nikola Jokić" }, rStars = { "Jaylen Brown": 0.92, "Paul George": 0.92, "DeAndre Jordan": 0.38, "Kawhi Leonard": 0.9 };
+    const rStints = { players: { jb: [["BOS", "2016-10-26", "2026-05-02", 674]], pg13: [["IND", "2010-10-27", "2017-04-23", 448], ["PHI", "2024-11-04", "2026-05-10", 78]], dj: [["LAC", "2008-10-29", "2018-04-11", 750], ["DAL", "2018-10-17", "2019-01-30", 50]], kl: [["LAC", "2019-10-22", "2026-04-10", 300]] } };
+    const rCareer = { columns: ["date", "opp", "home"], players: { dj: Array.from({ length: 12 }, (_, i) => [`20${19 + Math.floor(i / 2)}-0${1 + (i % 2)}-15`, "LAC", i % 2]) } };
+    const rPg = { jb: [pgm("2026-10-25", "PHI", "NYK"), pgm("2026-12-10", "PHI", "BOS", true)], pg13: [pgm("2026-10-25", "BOS", "NYK"), pgm("2026-12-10", "BOS", "PHI", false)], dj: [pgm("2026-10-25", "NOP", "DAL")],
+      jg: [...Array.from({ length: 13 }, (_, i) => pgm(`2026-11-${String(i + 1).padStart(2, "0")}`, "NOP", "LAL")), pgm("2026-12-10", "PHX", "DAL")], kl: [pgm("2026-10-25", "LAL", "DAL")], nj: [pgm("2026-11-01", "DEN", "NYK")] };
+    const ret = (games, pg = rPg) => GW.returnGames({ pg, stints: rStints, career: rCareer, names: rNames, stars: rStars, games });
+    const nickT = (t) => ({ BOS: "Celtics", PHI: "76ers", LAC: "Clippers", NOP: "Pelicans" })[t] || t, textsOf = (m) => GW.returnLines(m, nickT).map((l) => [l.text, l.score, l.kind, l.siteOnly === true, l.key]);
+    const inBos = ret([{ away: "PHI", home: "BOS" }]), inPhi = ret([{ away: "BOS", home: "PHI" }]), atLac = ret([{ away: "NOP", home: "LAC" }, { away: "LAL", home: "DEN" }]), green = ret([{ away: "NOP", home: "PHX" }]);
+    const kawhi = ret([{ away: "LAL", home: "LAC" }]), neutral = ret([{ away: "LAL", home: "LAC", neutral: true }]), georgeFirst = ret([{ away: "PHI", home: "BOS" }], { ...rPg, pg13: [pgm("2026-10-25", "BOS", "NYK")] });
+    const wv = (m, k) => m.get(k)?.w, oc = (m, k) => m.get(k)?.occasion;
+    ok(wv(inBos, "PHI|jaylen brown") === 0.74 && oc(inBos, "PHI|jaylen brown") === "city" && wv(inBos, "BOS|paul george") === 0.09 && oc(inBos, "BOS|paul george") === "later"
+      && wv(inPhi, "BOS|paul george") === 0.14 && wv(inPhi, "PHI|jaylen brown") === 0.09 && atLac.size === 0 && wv(green, "PHX|jalen green") === 0.04 && oc(green, "PHX|jalen green") === "first"
+      && wv(kawhi, "LAL|kawhi leonard") === 0.72 && wv(neutral, "LAL|kawhi leonard") === 0.43 && oc(neutral, "LAL|kawhi leonard") === "first" && wv(georgeFirst, "BOS|paul george") === 0.42
+      && JSON.stringify(textsOf(inBos)) === JSON.stringify([["Jaylen Brown: his first regular-season game in Boston against the Celtics since leaving them (674 games for them, 2016-17 to 2025-26)", 5.22, "trade", true, "return|jb|BOS"]])
+      && textsOf(inPhi).length === 0 && textsOf(green).length === 0 && textsOf(kawhi)[0][0] === "Kawhi Leonard: his first regular-season road game against the Clippers since leaving them (300 games for them, 2019-20 to 2025-26)"
+      && textsOf(georgeFirst).some((x) => x[0] === "Paul George: his first regular-season game against the 76ers since leaving them (78 games for them, 2024-25 to 2025-26)" && x[1] === 3.84)
       && GW.returnKey({ team: "DEN", player: "Nikola Jokić" }) === "DEN|nikola jokic",
-      "a return game (0.370.169): a player's first game against a team he played for this season adds 0.4 to his own lines, a later one 0.15; a player who has only played for his team gets nothing",
-      JSON.stringify([...R]));
+      "a return game (0.370.170): any team he has played for; his first game back in that team's city is worth the most (Jaylen Brown in Boston 0.74, with its own site line), his first game against it elsewhere less (0.42 to 0.43), a later game a fraction that shrinks with each meeting (Paul George back in Philadelphia a second time 0.14; DeAndre Jordan at the Clippers after 12 meetings nothing), a 13-game stay counts for less and gets no line, and two teams in one city are told as a road game",
+      JSON.stringify([[...inBos], [...inPhi], [...atLac], [...green], [...kawhi], [...neutral], [...georgeFirst], textsOf(georgeFirst)]));
     // the rank's parts: the game's numbers are used as given, the old flat 0.25 stays for a national game with no tier, and the sum is told whole
     const base = { kind: "streak", player: "A B", score: 4 }, rp = (l, o) => BR.lineRankParts(l, { prom: 0.5, ...o }), sum = (P0) => Object.values(P0).reduce((a, b) => a + b, 0);
     const keys = Object.keys(rp(base, {}));
@@ -11415,6 +11432,29 @@ await bridgeChecks(ok, root);
       && ["allen iverson", "dwyane wade", "oscar robertson", "jerry west"].every((k) => RT[2].has(k)) && RT[3].size > 100 && [...RT[3].keys()].every((k) => !RT[1].has(k) && !RT[2].has(k)),
       "the legend tiers on the real files (0.370.169): the greats are about twenty names with Jordan, James, Abdul-Jabbar, Russell, Chamberlain, Johnson, Bird, Duncan, Bryant, Curry, Jokić and O'Neal among them; Iverson, Wade, Robertson and West are in the second tier; no name is in two tiers",
       JSON.stringify([[...RT[1].values()], RT[2].size, RT[3].size]));
+  }
+  {
+    // 0.370.170 (the user, 1/2/27, 1:32 AM: "towns 36 straight double-doubles are more important that his 30 straight games leading the
+    // knicks in rebounding, and doncic's 3 points from milestone with fastest on the line is more impressive than 30 straight rebound
+    // games from towns. for the lillard 66 straight games with a three, is that impressive compared to league records? if it's
+    // something that has been done several times already, it's wrongly elevated since it's nowhere near the record and not really an
+    // outlier. … we are checking against history, against a player's past, against the league, and against the league average")
+    const T7 = await import("../src/anticipate/tonight.js");
+    const tr = (list, games = []) => T7.tonightCandidates({ watch: { today: "2027-01-02", teams: [], games: [{ id: "1", homeTri: "AAA", awayTri: "BBB" }] }, trends: { streaks: list }, leaders: { gameKeys: ["team", "id", "stat", "run", "played"], games, names: { kat: "Karl-Anthony Towns", luka: "Luka Dončić" } } }).all;
+    const S = (o) => ({ id: "x", name: "Player X", team: "AAA", key: "three", label: "Made a three", ofGames: 20, bar: 50, ...o });
+    const lines = tr([S({ id: "a", name: "Been Done", length: 66, ownBest: 150 }), S({ id: "b", name: "Own Best", length: 70, ownBest: 40 }), S({ id: "z", name: "League Long", team: "ZZZ", length: 111, ownBest: 268, hist: "; the 6th-longest such run since 1973-74 (longest: Stephen Curry, 268)", histRank: 6 }),
+      S({ id: "c", name: "League Now", key: "pts20", label: "20+ points", bar: 21, length: 30, ownBest: 141 }), S({ id: "d", name: "Has Place", length: 111, ownBest: 268, hist: "; the 6th-longest such run since 1973-74 (longest: Stephen Curry, 268)", histRank: 6 }), S({ id: "e", name: "No History", length: 60 }),
+      S({ id: "f", name: "Double Double", key: "dd", label: "Double-double", bar: 10, length: 36, ownBest: 18, hist: "; tied for the 10th-longest such run since 1973-74", histRank: 10 })],
+    [["AAA", "kat", "reb", 30, 33], ["AAA", "luka", "ast", 16, 27], ["AAA", "luka", "pts", 14, 27]]);
+    const sc = (n) => lines.find((l) => l.player === n)?.score, near = (x, y) => Math.abs(x - y) < 0.005;
+    ok(near(sc("Been Done"), T7.barScore(66, 50) * 0.7) && near(sc("Been Done"), 3.46) && near(sc("Own Best"), T7.barScore(70, 50)) && near(sc("League Now"), T7.barScore(30, 21)) && near(sc("Has Place"), T7.barScore(111, 50) + 0.25) && near(sc("No History"), T7.barScore(60, 50))
+      && T7.STANDS.none === 0.7 && T7.runStands({ length: 66, ownBest: 150 }, 111) === false && T7.runStands({ length: 66, ownBest: 150 }, 66) === true && T7.runStands({ length: 66, ownBest: 60 }, 111) === true && T7.runStands({ length: 66, ownBest: 150, hist: "; x" }, 111) === true,
+      "a standing run past its bar (0.370.170; \"Damian Lillard: made a three in 66 straight games\", 27 runs that long on file, the record 268, his own longest 150): it keeps its full score when it is among the ten longest on file, the longest of his career or the longest active run of its kind; otherwise it scores 0.7 of it; with no history read nothing is marked down",
+      JSON.stringify(lines.filter((l) => l.kind === "streak").map((l) => [l.player, l.score])));
+    ok(T7.leadScore(5) === 1.25 && T7.leadScore(10) === 2.5 && T7.leadScore(16) === 4 && near(T7.leadScore(30), 4.93) && T7.leadScore(30) < sc("Double Double") && T7.leadScore(500) < 6 && T7.leadScore(31) > T7.leadScore(30)
+      && near(sc("Karl-Anthony Towns"), 4.93) && near(sc("Luka Dončić"), 4.2) && near(sc("Double Double"), T7.barScore(36, 10) + 0.25),
+      "a run of leading his team (0.370.170; \"Karl-Anthony Towns: has led NYK in rebounds 30 straight games\" at 7.5, over his 36 straight double-doubles at 5.86): a quarter point a game up to 16 games, then levelling off under 6 (30 games 4.93), so it no longer outscores a run that stands in history; runs of 16 or fewer score as before",
+      JSON.stringify([T7.leadScore(30), sc("Karl-Anthony Towns"), sc("Luka Dončić"), sc("Double Double")]));
   }
   {
     // bridge v125 (the user, 12/31, of "25. Donovan Mitchell · 1,930" in gold under the top five and the dots: "I don't need a golden

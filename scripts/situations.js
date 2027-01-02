@@ -2255,6 +2255,19 @@ try {
       const cand = tonightCandidates(args);
       if (cand.left?.length) console.log(`no longer on the team: ${cand.left.length} lines left off tonight's list (${[...new Set(cand.left.map((x) => `${x.name}, ${x.team} to ${x.to}`))].join("; ")})`);
       for (const l of cand.all) if (l.player) l.player = ACCENTS.get(l.player) || l.player;   // 0.145.0: one spelling per player (the line's text stays as built)
+      // 0.370.170 (the user, 1/2/27: "return games should include players facing former teams, even ones they weren't on this season …
+      // big names first game against former team in that team's city are of most importance"): a player against a team he has
+      // played for (src/anticipate/gameweight.js returnGames; his teams through last season: src/data/team-stints-<season>.json),
+      // and the storyline itself for a first game back, a site line
+      let back = new Map();
+      try {
+        const { returnGames, returnLines } = await import("../src/anticipate/gameweight.js"), { TEAMS: TN } = await import("../src/teams.js");
+        back = returnGames({ pg: playerGames(rows), stints: latestData(/^team-stints-.*\.json$/), career: (await pastLogs()).career, names: NAMES, stars: args.prep?.stars || {}, games: cand.games,
+          nowTeam: (id) => (rosterChanges[id] ? rosterChanges[id].team || null : null) });
+        const rl = returnLines(back, (t) => TN[t]?.nick || t);
+        cand.all.push(...rl);
+        console.log(`return games: ${[...back.values()].sort((x, y) => y.w - x.w).map((r) => `${r.player} (${r.team}) against ${r.from}, ${r.occasion === "city" ? "first game back in its city" : r.occasion === "first" ? "first game against it" : `met ${r.met} time${r.met === 1 ? "" : "s"} since${r.inCity ? ", in its city" : ""}`}, ${r.tenure} games for it, left ${r.left}: +${r.w}`).join("; ") || "none tonight"}; ${rl.length} line${rl.length === 1 ? "" : "s"}`);
+      } catch (e) { console.error(`return games not found: ${e.message}`); }
       const seenFile = path.join(root, "history", "briefing-seen.json");
       // 0.157.0: record lines lost their "(4× MVP)"; the saved keys of lines seen with it are read without it, so those
       // lines aren't marked new again. (Keys last 30 days: this can go after 12/25/26.)
@@ -2307,13 +2320,12 @@ try {
       // standings, a player against a team he left this season (src/anticipate/gameweight.js)
       let tvOf = null, topOf = null, backOf = null;
       try {
-        const { tvWeights, standingsWeights, returnGames, returnKey } = await import("../src/anticipate/gameweight.js");
+        const { tvWeights, standingsWeights, returnKey } = await import("../src/anticipate/gameweight.js");
         const natToday = (args.national?.upcoming || []).filter((g) => g.d === watch.today && g.status !== "dropped");
         const tv = tvWeights(natToday), top = standingsWeights(cand.games, JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "standings.json"), "utf8")));
-        const back = returnGames({ pg: playerGames(rows), names: NAMES, games: cand.games, nowTeam: (id) => (rosterChanges[id] ? rosterChanges[id].team || null : null) });
         tvOf = new Map([...tv].map(([k, v]) => [k, v.w])); topOf = new Map([...top].map(([k, v]) => [k, v.w]));
         backOf = (l) => (l.player ? back.get(returnKey(l))?.w || 0 : 0);
-        console.log(`game weights: national TV ${[...tv].map(([k, v]) => `${k} +${v.w} (${v.why})`).join(", ") || "none tonight"}; standings ${[...top].map(([k, v]) => `${k} +${v.w} (${v.why})`).join(", ") || "none"}; against a former team ${[...back].map(([k, v]) => `${k.split("|")[1]} (${k.split("|")[0]}, from ${v.from}${v.first ? ", first game back" : ""}) +${v.w}`).join(", ") || "none"}`);
+        console.log(`game weights: national TV ${[...tv].map(([k, v]) => `${k} +${v.w} (${v.why})`).join(", ") || "none tonight"}; standings ${[...top].map(([k, v]) => `${k} +${v.w} (${v.why})`).join(", ") || "none"}; against a former team: ${back.size} player${back.size === 1 ? "" : "s"} (the line above)`);
       } catch (e) { console.error(`game weights not made (national TV keeps its flat 0.25): ${e.message}`); }
       const ledger = buildLedger(cand.all, { seen: ledgerSeen, today: watch.today, movedSeed });
       const b = briefing({ all: cand.all, games: cand.games, stars: args.prep?.stars || {}, nationalGames: nat, seen, today: watch.today, buzz, ledger, tvOf, topOf, backOf });

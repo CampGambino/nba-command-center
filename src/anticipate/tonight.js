@@ -178,9 +178,25 @@ export function runBack(s) {
   const from = seasonOfDay(s.since), now = seasonOfDay(s.last), prev = `${+now.slice(0, 4) - 1}-${now.slice(2, 4)}`;
   return from >= prev ? "last season" : `${s.atLeast ? "at least " : ""}${from}`;
 }
+/**
+ * 0.370.170 (the user, 1/2/27, 1:32 AM, of "Damian Lillard: made a three in 66 straight games" at 10th on the home page: "is that
+ * impressive compared to league records? if it's something that has been done several times already, it's wrongly elevated
+ * since it's nowhere near the record and not really an outlier … we are checking against history, against a player's past,
+ * against the league, and against the league average to see how rare an item is"). On file, 27 made-three runs since 1973-74
+ * are 66 games or longer, the record is 268, and his own longest is 150. THE RULE: a standing run past its bar keeps its full
+ * score only when it stands out against one of the three it can be measured against: history (among the ten longest such
+ * runs on file: it has a history clause), his own past (the longest run of his career), or the league now (the longest active
+ * run of its kind). A run that is none of these has been done before, by him and by others, and scores STANDS.none of its
+ * bar score (the number is mine). Nothing is left out; the run is further down the list. With no history read (no `ownBest`)
+ * nothing is marked down.
+ */
+export const STANDS = { none: 0.7 };
+export const runStands = (s, longestActive) => Boolean(s.hist) || (s.ownBest != null && s.length > s.ownBest) || (longestActive != null && s.length >= longestActive);
 function streakLines(trends, teams) {
   const out = [];
   const best = {};
+  const longest = {};   // the longest active run of each kind, in the whole league
+  for (const s of trends.streaks || []) if (!(longest[s.key] >= s.length)) longest[s.key] = s.length;
   for (const s of trends.streaks || []) {
     const f = FAMILY[s.key];
     if (!f) continue;
@@ -209,11 +225,23 @@ function streakLines(trends, teams) {
     // of his own career once it is half the bar (s.ownBest: his longest before).
     const mine = !hist && s.bar && s.length < s.bar && s.ownBest != null && s.length > s.ownBest && s.length >= s.bar / 2 ? `; the longest run of his career${s.ownBest >= 5 ? ` (his longest before: ${s.ownBest})` : ""}` : "";
     if (s.bar && s.length < s.bar && !hist && !mine) continue;
-    out.push({ team: s.team, player: s.name, kind: "streak", text: `${head}${every}${hist}${mine}`, sr: { k: s.key, n: s.length, since: s.since || null, last: s.last || null, base: `${head}${every}` }, ...(old ? { was: `${old}${hist}${mine}` } : hist || mine ? { was: `${head}${every}` } : {}), score: (s.bar ? barScore(s.length, s.bar) : streakScore(s.length * w)) + up });
+    out.push({ team: s.team, player: s.name, kind: "streak", text: `${head}${every}${hist}${mine}`, sr: { k: s.key, n: s.length, since: s.since || null, last: s.last || null, base: `${head}${every}` }, ...(old ? { was: `${old}${hist}${mine}` } : hist || mine ? { was: `${head}${every}` } : {}), score: (s.bar ? barScore(s.length, s.bar) * (s.length >= s.bar && s.ownBest != null && !runStands(s, longest[s.key]) ? STANDS.none : 1) : streakScore(s.length * w)) + up });
   }
   return out;
 }
 
+/**
+ * 0.370.170 (the user, 1/2/27, of "Karl-Anthony Towns: has led NYK in rebounds 30 straight games" at 2nd on the home page, over
+ * his 36 straight double-doubles (tied for the 10th-longest run since 1973-74) and Luka Dončić 3 points from 16,000: "towns 36
+ * straight double-doubles are more important that his 30 straight games leading the knicks in rebounding, and doncic's 3
+ * points from milestone with fastest on the line is more impressive than 30 straight rebound games from towns"). A run of
+ * leading his own team is measured against his teammates, not against history, his own past or the league, and its score was
+ * the one run left that grew without limit (a game is a quarter point: 30 games 7.5, over anything a record or a milestone
+ * scores). It now levels off the way every other run has since 0.154.0: unchanged up to LEAD_RUN.flat games, then toward
+ * LEAD_RUN.top, which it never reaches (30 games 4.93). The numbers are mine.
+ */
+export const LEAD_RUN = { per: 4, flat: 16, top: 6 };
+export const leadScore = (run) => { const s0 = run / LEAD_RUN.per, at = LEAD_RUN.flat / LEAD_RUN.per; return s0 <= at ? s0 : at + (LEAD_RUN.top - at) * (1 - at / s0); };
 function leadLines(leaders, teams) {
   const out = [];
   const K = Object.fromEntries((leaders.gameKeys || []).map((k, i) => [k, i]));
@@ -222,7 +250,7 @@ function leadLines(leaders, teams) {
     if (!teams.has(team) || run < 5) continue;
     const id = r[K.id], stat = r[K.stat], played = r[K.played];
     const every = run === played ? ", every game he's played" : "";
-    out.push({ team, player: leaders.names?.[id] || id, kind: "lead", run, stat: STAT_WORD[stat] || stat, text: `${leaders.names?.[id] || id}: has led ${team} in ${STAT_WORD[stat] || stat} ${run} straight games${every}`, score: run / 4 });
+    out.push({ team, player: leaders.names?.[id] || id, kind: "lead", run, stat: STAT_WORD[stat] || stat, text: `${leaders.names?.[id] || id}: has led ${team} in ${STAT_WORD[stat] || stat} ${run} straight games${every}`, score: leadScore(run) });
   }
   // 0.218.0 (the user, 12/2: "these can be merged if its the same player like Luka"): one line a player, his longest run first
   const by = new Map();
