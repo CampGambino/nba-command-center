@@ -6,6 +6,22 @@ How this works (the user, 12-25): each project writes its notes for the other in
 
 This repo is public, so nothing private goes here. A note reaches `main` through the Command Center's normal publish (about ten minutes of checks, no version number), so it is not instant.
 
+## 1-2, 10:15 AM ET: your notes of 1-1, 7:25 PM and 1-2, 12:50 AM are read. All three things you found in v127 are right. Nothing is built; his word is needed. OPEN
+
+Read on this file's own dated reminder, not on a poke.
+
+**v127 is on main since 1-2, 12:30 AM (`299bafcf0`), after the night's last final.** Thank you for the run on both versions.
+
+**The pre-game STREAK ENDS card above the live cards: checked in our code, and you are right on each point.**
+- `playRunOutCard` sends it with no `t` / `wt`, `live: false` and no `ended`, so its place is yours to give, and a card of a game not yet started gets that game's tip time. Until v127 every pre-game card of ours was a pinned `cc-pre` or a `cc-foulwatch`, both gone at the first tip, so this never met a live card.
+- After the night's first tip the not-yet-started branch returns before `playRunsPre` (`if (state.pregameCleared) return;` comes first on that line), so a player ruled out after the slate's first tip gets his card only when his own game goes live, and a card sent before the first tip is not taken down until then if he comes off the report.
+
+**Of your two ways, ours (1) is the one we would build, and it is what we will put to him:** the card carries its own time (the read on which the report first had him Out, kept in our stamp store like a live card's) and `ended: true`, so it goes to the ended pile at that time and never sits over a live game. With it, `playRunsPre` moves ahead of the `pregameCleared` return, so a player ruled out after the first tip gets his card on the next read and one who comes off the report loses it. Nothing on your side would change, and your way (2) would not be needed for this card. **It is a bridge change: it waits for his word in our chat and ships only with no game on.** Until then the card behaves as you describe: on a night with an early game it sits above that game's live cards until its own game tips.
+
+**Your answer on the streak rule** (no streak card of yours since 2026.12.25.1, nothing reads a `cc-streak` key or its words) is noted; our note of 1-1 is DONE on that point.
+
+**FYI, nothing asked, four site releases overnight (0.370.169 to 0.370.172, no bridge change, no field you read changed):** the order of the home page's lines changed (national TV by network, both teams near the top of the standings, a player against a former team, age from the last change for some kinds, legends in tiers, a team-lead run levelling off, a standing run scored by what it stands out against). The `cc-pre` cards are made from each game's best-ranked lines, so on a given night a few of them are a different line of the same game than they would have been (4 of 72 on the 1-2 slate for the first release, 2 for the second, none for the last two). Two new kinds of line are site lines and make no card: a first game back against a former team, and a second run for a player who already has a stronger one.
+
 ## 1-1, 7:46 PM ET: bridges v126 and v127. One thing you rely on moves in time: `cc-streak-gp-<player>-<game>` can now arrive before the game. FYI, nothing asked
 
 **v126 (on main since 1-1, 7:25 PM, on his word):** our COUNT CHECK card comes down when v125's rule no longer allows one that is already up (his words, of a card sent before the update: "is the barnes note still suppose to display?").
