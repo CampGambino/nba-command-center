@@ -1,0 +1,144 @@
+{
+ "id": "2027-01-01",
+ "date": "2027-01-01",
+ "generatedAt": "2027-01-02T13:18:04.289Z",
+ "searched": [
+  "AP game recaps for all six 1/1 games (ESPN summary API, article.story)",
+  "Web searches for NBA.com Starting 5 and 1/1 roundups (no 1/1 edition turned up yet; older pages not used)",
+  "Web search on Collin Murray-Boyles' nine steals (no 1/1 article beyond AP turned up)"
+ ],
+ "summary": "A six-game New Year's night: Boston won its 14th straight without Jayson Tatum, San Antonio its 8th, Milwaukee lost its 13th in a row for the second time this season, LeBron James posted a second straight triple-double as the oldest player to do it, and Collin Murray-Boyles tied the Raptors' steals record with nine. Of 15 claims, 13 were true by our data and 2 reached past it; the site or NBA Live had 12, Utah's 2-8 run was ordinary, and Tyler Herro's cold-to-hot swing from three was the one miss.",
+ "items": [
+  {
+   "claim": "Boston won its 14th straight game, beating Utah 121-107 without Jayson Tatum, and its 6th straight on the road",
+   "team": "BOS",
+   "source": "AP recap, Celtics 121-107 at Jazz",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box scores: 14 straight wins since 11/30, 26-8, 6 straight on the road. After the game: briefing 'BOS has won 14 straight: a win tonight would be its first 15-game winning streak since 2017-18'; prep 'The Celtics have won 6 straight on the road (since 11/30), their longest since a 9-game run from 3/14/25 to 4/8/25'."
+  },
+  {
+   "claim": "San Antonio won its eighth straight and owns the NBA's best record at 31-6",
+   "team": "SAS",
+   "source": "AP recap, Spurs 120-101 at Wizards",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box scores: 8 straight wins, 31-6 (18-2 on the road, 10 straight road wins). Before the game: briefing 'SAS: won 7 straight'; after: prep 'Victor Wembanyama over SAS's 8-game winning streak' and 'The Spurs have won 9 straight on the road' (now 10); Streaks & outliers teams table SAS W8."
+  },
+  {
+   "claim": "Milwaukee lost its 13th straight game, its second 13-game skid this season; only a 15-game run in March 1996 was longer in franchise history",
+   "team": "MIL",
+   "source": "AP recap, 76ers 113-101 at Bucks",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box scores: 13 straight losses since 12/6, the second run of 13 this season (5-31). records.json: 'Bucks: lost 13 straight; two more losses tie the franchise record (15, 1995-96)'; prep 'MIL is 0-13 since 12/6'."
+  },
+  {
+   "claim": "LeBron James had 17 points, 11 rebounds and 11 assists, his second straight triple-double, becoming the oldest player with a triple-double again at 42",
+   "player": "LeBron James",
+   "team": "PHI",
+   "source": "AP recap, 76ers 113-101 at Bucks",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box scores: 17-11-11 on 1/1 after 16-10-11 on 12/29. Briefing lastNight #2: 'LeBron James (42 years, 2 days) ... the oldest player with a triple-double since 1973-74'; prep 'LeBron James has triple-doubles in 2 straight games'. NBA Live: in-game triple-double card. The site's 'oldest' is measured since 1973-74."
+  },
+  {
+   "claim": "Collin Murray-Boyles set career highs with 28 points and 9 steals in Toronto's 130-95 rout of the Clippers",
+   "player": "Collin Murray-Boyles",
+   "team": "TOR",
+   "source": "AP recap, Raptors 130-95 vs Clippers",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Career logs plus this season: previous highs 22 points and 5 steals. Streaks & outliers: '28 points (career high (previous 22)); 9 steals (career high (previous 5))'; highsAllowed lists the 28 against LAC. NBA Live: ⭐ CAREER HIGH (points 28 ≥ 22, steals 9 ≥ 3)."
+  },
+  {
+   "claim": "Murray-Boyles' nine steals tied Doug Christie's Raptors single-game record from February 1997",
+   "player": "Collin Murray-Boyles",
+   "team": "TOR",
+   "source": "AP recap, Raptors 130-95 vs Clippers",
+   "verdict": "can't check",
+   "ours": "n/a",
+   "note": "The record is from 1996-97, before our player logs (2003-04 on). Nine is the most by any Raptor in our data."
+  },
+  {
+   "claim": "Murray-Boyles is the only player this season with 20+ points and 7+ steals in a game; his nine are the most steals in any game this season",
+   "player": "Collin Murray-Boyles",
+   "team": "TOR",
+   "source": "AP recap, Raptors 130-95 vs Clippers",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box scores: the season's other 7+ steal games were Kris Dunn 7 (12 pts), Dyson Daniels 7 (11) and 7 (10); highs.json before the game had the season best at 7. NBA Live: 🏅 SEASON BEST (9 steals, from 8, beats the season's 7). The 20-and-7 combination itself is not a line on the site."
+  },
+  {
+   "claim": "RJ Barrett scored 25+ in a fourth straight game, the longest such run of his career",
+   "player": "RJ Barrett",
+   "team": "TOR",
+   "source": "AP recap, Raptors 130-95 vs Clippers",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box scores: 28, 27, 35, 25 since 12/26; his longest regular-season run of 25+ before this was 3 (career logs since 2019-20). Streaks & outliers: trends.json streaks, pts25, length 4 since 12/26."
+  },
+  {
+   "claim": "Toronto won three straight for the first time this season; the Clippers lost a fifth straight, a seventh straight on the road, and fell to 1-17 away from home, tied with Milwaukee for the NBA's worst",
+   "team": "LAC",
+   "source": "AP recap, Raptors 130-95 vs Clippers",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box scores: TOR W3 (its only 3-game win streak this season); LAC L5 overall, L7 on the road, 1-17 road (MIL also 1-17). Streaks & outliers teams table: TOR streak W3, LAC streak L5, road L7. Before the game: prep 'LAC is 1-16 on the road, the 2nd-worst such record in the NBA' and 'The Clippers have lost 6 straight on the road (since 12/6)'."
+  },
+  {
+   "claim": "Dallas won a season-best sixth straight, beating Houston 114-104 without its five usual starters; the Rockets lost a season-worst fourth straight",
+   "team": "DAL",
+   "source": "AP recap, Mavericks 114-104 at Rockets",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box scores: DAL's 6 straight is its longest run this season (earlier best 5); HOU's 4 straight losses tie its only other 4-game skid for its worst. Briefing: 'DAL has won 6 straight: a win tonight would be its first 7-game winning streak since 2024-25'; prep 'The Mavericks beat the Rockets on the road for the first time since 3/31/24, ending 5 straight losses there'; Streaks & outliers teams table DAL W6, HOU L4."
+  },
+  {
+   "claim": "Paul George scored 25 first-half points without missing from the field (7 for 7, four threes), the first Celtic since at least 1997 to do it",
+   "player": "Paul George",
+   "team": "BOS",
+   "source": "AP recap, Celtics 121-107 at Jazz",
+   "verdict": "can't check",
+   "ours": "n/a",
+   "note": "Quarter lines confirm the numbers: 15 points (4-4 FG, 2-2 3PT) in the 1st and 10 (3-3, 2-2) in the 2nd, 25 on 7-7; 33 for the game. The 'first since 1997' part needs half lines back to 1997, which we don't keep."
+  },
+  {
+   "claim": "Dylan Harper tied his career high with 12 assists and fell one rebound shy of his first triple-double",
+   "player": "Dylan Harper",
+   "team": "SAS",
+   "source": "AP recap, Spurs 120-101 at Wizards",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box scores: 21 points, 9 rebounds, 12 assists; career logs have 12 as his previous best (10 this season). Streaks & outliers: '12 assists (averages 4.9, ties his career high)'."
+  },
+  {
+   "claim": "Clippers rookie Keaton Wagler made a career-best six 3-pointers, and Raptors rookie Allen Graves had a career-high 14 rebounds",
+   "player": "Keaton Wagler",
+   "team": "LAC",
+   "source": "AP recap, Raptors 130-95 vs Clippers",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box scores: Wagler 6-11 from three (previous best 4), Graves 14 rebounds (previous best 10); both rookies. Streaks & outliers: '6 threes (career high (previous 4))' and '14 rebounds (career high (previous 10))'. NBA Live: ⭐ CAREER HIGH for both (rookie bars 4 threes and 7 rebounds)."
+  },
+  {
+   "claim": "Tyler Herro made 6 of 9 threes for 35 points a night after missing all seven of his 3-point attempts",
+   "player": "Tyler Herro",
+   "team": "MIL",
+   "source": "AP recap, 76ers 113-101 at Bucks",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Box scores: 0-7 from three (13 points) at ATL on 12/31, then 6-9 (35 points) vs PHI on 1/1. The site has Herro's 1st-quarter slump and his three-point rate since 11/19, but no line on the night-to-night swing.",
+   "cut": "A back-to-back shooting swing: a player with 0 threes on 7+ attempts one game who makes 6+ threes the next (and the reverse)"
+  },
+  {
+   "claim": "Utah lost for the eighth time in 10 games and fell to 3-15 at home",
+   "team": "UTA",
+   "source": "AP recap, Celtics 121-107 at Jazz",
+   "verdict": "true",
+   "ours": "ordinary",
+   "note": "Box scores: 2-8 in the last 10, 9-26 overall, 3-15 at home. No line on the site; the stretch rule says a 9-26 team shows this all the time.",
+   "rule": "a 9-26 team shows a latest stretch as lopsided as 2-8 in 10 about 100 times in 100 when its results are shuffled; the line is made at 25 times in 100 or rarer"
+  }
+ ]
+}
