@@ -289,7 +289,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 127;
+  var VERSION = 128;
   // v124 (the user, 12/30, of a card's back with his row in bold among ten names: "I need a differentiator for the player for
   // whom the card is about. otherwise, they blend into all the other names and its not obvious"; shown gold with a bar and a
   // tinted band: "the image suggested changes are good"): one style for his row on every back.
@@ -2952,6 +2952,8 @@ function teamStake(t, g) {
   // Out gets its STREAK ENDS card as soon as that is known, before the game (playRunsPre) or on any later read (playRun),
   // on the card's usual key, so nothing more is sent at the final. If he comes off the report, or plays, the card comes down.
   // A man who is not on the report and does not play still gets the card at the final, as before.
+  // v128 (the user, 1/2/27: "No need to create the alert after the first game has begun that day"): the card is made before the
+  // night's first tip only; on a later read playRun keeps one that is up and makes none.
   function playRunOutCard(s, team, game, tag, scr) {
     var pl = 1 + (Array.isArray(s.list) ? s.list : []).filter(function (x) { return x.n > s.n; }).length;
     return { type: "streak", icon: "🧊 STREAK ENDS", text: s.name + " (" + team + ") — out tonight: his run of " + Number(s.n).toLocaleString() + " straight games played ends"
@@ -3667,7 +3669,11 @@ function teamStake(t, g) {
           sub: "Command Center", live: live, gameId: game.id, gameTag: tag, gameScore: scr });
         return;
       }
-      if (listedOut(team, s.name)) { fire(k, playRunOutCard(s, team, game, tag, scr)); return; }   // v127: known from the report, said as soon as it is known
+      // v128 (the user, 1/2/27, 10:36 AM, told that a player ruled out after the night's first tip gets this card only when his own
+      // game goes live: "No need to create the alert after the first game has begun that day"): the card is made before the
+      // night's first tip only (playRunsPre). Here, once a game is live or final, a card that is already up is kept as it is
+      // (its score follows the game); a player on the report with no card gets none, at the tip or at the final.
+      if (listedOut(team, s.name)) { if (state.keys[k] || (typeof ALERT_STORIES !== "undefined" && ALERT_STORIES.get(k))) fire(k, playRunOutCard(s, team, game, tag, scr)); return; }
       if (!fin || !(box[side] || []).length) return;      // his team's box only: a game without one says nothing
       fire(k, { type: "streak", icon: "🧊 STREAK ENDS", text: s.name + " (" + team + ") — his run of " + s.n + " straight games played ends" + (place(s.n) <= 3 ? " (" + (place(s.n) === 1 ? "the longest" : "the " + R.featOrd(place(s.n)) + "-longest") + " active run in the NBA)" : ""),
         sub: "Command Center", live: false, gameId: game.id, gameTag: tag, gameScore: scr });

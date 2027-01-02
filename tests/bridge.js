@@ -1819,14 +1819,24 @@ export async function bridgeChecks(ok, root, deps = {}) {
       // "if he was on the injury report as out, why is this coming after the end of the game")
       injData = { date: "2026-11-09", players: [{ team: "AAA", name: "Iron Four", status: "Out", reason: "Rest" }, { team: "AAA", name: "Iron Two", status: "Out", reason: "Rest" }] };
       const words = "Iron Four (AAA) — out tonight: his run of 150 straight games played ends (the 3rd-longest active run in the NBA)";
-      const pre = pick(await go(ir({ status: "scheduled", period: 0, clock: "" })), "cc-streak-");
-      const live = pick(await go(ir()), "cc-streak-");                 // Iron Two is listed out and is playing (3 minutes): no card for him
-      const fin = pick(await go(ir({ status: "final", period: 4, clock: "0:00" })), "cc-streak-");
+      // v128 (the user, 1/2/27: "No need to create the alert after the first game has begun that day"): one page from before the
+      // tip through the final keeps the card it made before the tip; a page that first sees the game live or final makes none
+      const gm8 = ir({ status: "scheduled", period: 0, clock: "" }), r8 = run({ games: gm8, date: "20261109" });
+      await flush(); r8.ctx.runAlertChecks(); await flush();
+      const pre = pick(r8, "cc-streak-");
+      gm8[0].status = "live"; gm8[0].period = 1; gm8[0].clock = "9:00"; r8.ctx.runAlertChecks(); await flush(); r8.ctx.runAlertChecks(); await flush();
+      const live = pick(r8, "cc-streak-");                             // Iron Two is listed out and is playing (3 minutes): his card comes down
+      gm8[0].status = "final"; gm8[0].period = 4; gm8[0].clock = "0:00"; r8.ctx.runAlertChecks(); await flush(); r8.ctx.runAlertChecks(); await flush();
+      const fin = pick(r8, "cc-streak-");
+      const lateLive = pick(await go(ir()), "cc-streak-"), lateFin = pick(await go(ir({ status: "final", period: 4, clock: "0:00" })), "cc-streak-");
       injData = null;
       ok(pre["gp-i4-iz1"]?.text === words && pre["gp-i4-iz1"].icon === "🧊 STREAK ENDS" && pre["gp-i2-iz1"]?.text === "Iron Two (AAA) — out tonight: his run of 111 straight games played ends (the 3rd-longest active run in the NBA)"
         && live["gp-i4-iz1"]?.text === words && !live["gp-i2-iz1"] && fin["gp-i4-iz1"]?.text === words && !fin["gp-i2-iz1"] && !fin["gp-i3-iz1"],
         "bridge v127: a games-played run whose man is listed out gets its STREAK ENDS card before the game, keeps the same words through the game and the final, and a man listed out who plays has none",
         JSON.stringify({ pre, live: Object.fromEntries(Object.entries(live).map(([k, c]) => [k, c.text])), fin: Object.fromEntries(Object.entries(fin).map(([k, c]) => [k, c.text])) }));
+      ok(!lateLive["gp-i4-iz1"] && !lateLive["gp-i2-iz1"] && !lateFin["gp-i4-iz1"] && !lateFin["gp-i2-iz1"] && lateLive["gp-i1-iz1"]?.text === "Iron One (AAA) — 200 straight games played, the 2nd-longest active run",
+        "bridge v128 (the user, 1/2/27: \"No need to create the alert after the first game has begun that day\"): a player on the report whose card was not made before the tip gets none once the game is live or final; the other games-played cards are as before",
+        JSON.stringify({ lateLive: Object.fromEntries(Object.entries(lateLive).map(([k, c]) => [k, c.text])), lateFin: Object.fromEntries(Object.entries(lateFin).map(([k, c]) => [k, c.text])) }));
     }
     featData = null;
   }
@@ -2149,7 +2159,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 127,
+        && r.ctx.CC_BRIDGE.version === 128,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }

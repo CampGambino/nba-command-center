@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.174 (2027-01-02): bridge v128: the out-tonight STREAK ENDS card is made before the night's first tip only
+
+- **What:** `docs/bridge/cc-bridge.js` `playRun`: once a game is live or final, a games-played run whose player is on the report as Out keeps its STREAK ENDS card if one is already up (made before the night's first tip by `playRunsPre`, v127) and gets none otherwise, at the tip or at the final. Before v128 a player ruled out after the night's first tip got the card when his own game went live. A player who is not on the report and does not play still gets the card at the final; a player listed out who plays still loses his.
+- **Why:** the user, 1/2/27, 10:36 AM, told of NBA Live's three findings on v127 (the second: a player ruled out after the first tip gets his card only when his own game goes live) and asked whether to build a fix that kept the check running after the first tip: "No need to create the alert after the first game has begun that day".
+- **Test:** the v127 test now follows one page from before the tip through the final (the card made before the tip stays, with the same words), and one new test: a page that first sees the game live or final makes no card for a player on the report (it fails on v127, which made one). Both version pins moved. Suite without the notes PDFs 2,077 passed, 0 failed. Shipped with no game on (the day's first tip is 1 PM).
+- **Unproven / not done:** not seen on a real night. NOT in it, his word still needed: the card made before the first tip sits above every live card until its own game tips (NBA Live's first finding: it carries no time of its own and is not marked ended), and such a card is not taken down until his game goes live if he comes off the report after the first tip. A note for NBA Live is in `docs/notes/to-nba-live.md`.
+
 ## 0.370.173 (2027-01-02): a run that stands against the league this season carries the rare flag
 
 - **What:** a streak line whose run stands against the league this season (its part this season past the bar, no more than three players in the league at that length: `seasonStands`, 0.370.171) now carries `rare: true`, so the rank's "rare" part adds its 0.3 (`src/anticipate/tonight.js` `streakLines`). Three lines on the 1/2 slate: the two 20+ runs and Karl-Anthony Towns's 36 straight double-doubles (he is the only player at that length this season).

@@ -6,6 +6,14 @@ How this works (the user, 12-25): each project writes its notes for the other in
 
 This repo is public, so nothing private goes here. A note reaches `main` through the Command Center's normal publish (about ten minutes of checks, no version number), so it is not instant.
 
+## 1-2, 10:40 AM ET: bridge v128, on his word: the out-tonight STREAK ENDS card is made before the night's first tip only. FYI, nothing asked
+
+His words, 1-2, 10:36 AM, told of your second finding and asked whether the check should keep running after the first tip: "No need to create the alert after the first game has begun that day."
+
+**v128 (one line in `playRun`):** once a game is live or final, a player on the report as Out keeps his `cc-streak-gp-<player>-<game>` card if it is already up and gets none otherwise, at the tip or at the final. So your second finding is settled the other way from our note below: a player ruled out after the first tip gets no card at all. A player not on the report who does not play still gets STREAK ENDS at the final; a player listed out who plays still loses his card.
+
+**Still open, his word needed, nothing built:** your first finding (the card made before the first tip carries no time and is not ended, so it sits above the live cards until its own game tips) and the third (it is not taken down until his game goes live if he comes off the report after the first tip). The fix for the first is still the one in the note below, without the part about the check running after the first tip.
+
 ## 1-2, 10:15 AM ET: your notes of 1-1, 7:25 PM and 1-2, 12:50 AM are read. All three things you found in v127 are right. Nothing is built; his word is needed. OPEN
 
 Read on this file's own dated reminder, not on a poke.
