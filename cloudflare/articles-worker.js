@@ -54,6 +54,11 @@ export const FEEDS = [
   { src: "nba", id: "nba:power-rankings", label: "Power Rankings", kind: "nbacat", url: "https://www.nba.com/news/category/power-rankings", every: 15, slot: 0, day: 1 },
   { src: "nba", id: "nba:mvp-ladder", label: "Kia MVP Ladder", kind: "nbacat", url: "https://www.nba.com/news/category/kia-race-to-the-mvp-ladder", every: 15, slot: 1, day: 5 },
   { src: "nba", id: "nba:rookie-ladder", label: "Kia Rookie Ladder", kind: "nbacat", url: "https://www.nba.com/news/category/kia-rookie-ladder", every: 15, slot: 2, day: 3 },
+  // 0.370.169 (the user, 1/2/27, of the sources behind the home page's "in the news": "I think we can add nba.com articles as well
+  // as a third source"): NBA.com's news page, read like a category page (its latest stories and its features). `quiet`: its
+  // stories are logged for /headlines and never posted to Discord (he asked for a source for the count, not for more posts), and
+  // they are marked seen under their own key, so a column above that the news page also carries still posts from its own feed.
+  { src: "nba", id: "nba:news", label: "News", kind: "nbacat", url: "https://www.nba.com/news", every: 15, slot: 0, quiet: true },
 ];
 // The Athletic's 30 NBA team feeds (11/12): team beat stories are only there (Mikal Bridges, Knicks, 11/12), and
 // so are some follow-ups (Curry's MRI result, Warriors). Read on the 1-minute schedule, a group at a time
@@ -96,7 +101,7 @@ const FRESH_MIN = 20;        // first run: post only what was published in the l
 const MAX_AGE_H = 6;         // never post anything published more than 6 hours ago
 const MAX_POSTS_PER_RUN = 10;
 const HEARTBEAT_MIN = 30;
-const LOG_KEEP = 250;
+const LOG_KEEP = 400;   // 0.370.169: 250 until NBA.com's news page was added, so the new source does not shorten the 72 hours /headlines gives (its own cap is 400)
 const SEEN_DAYS = 5;
 
 // ---------- rules ----------
@@ -238,8 +243,11 @@ const UA = { "User-Agent": "Mozilla/5.0 (compatible; NBA-Command-Center articles
 export function parseNbaCategory(html, src = "nba", label = "") {
   const m = String(html).match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
   if (!m) throw new Error("no article list in the page (__NEXT_DATA__ missing)");
-  const items = JSON.parse(m[1])?.props?.pageProps?.category?.latest?.items;
-  if (!Array.isArray(items)) throw new Error("no article list in the page (category.latest.items missing)");
+  // 0.370.169: the news page itself has no category: its list is pageProps.latest.items, with the stories it features beside it
+  const pp = JSON.parse(m[1])?.props?.pageProps, own = pp?.category?.latest?.items;
+  const both = Array.isArray(own) ? own : Array.isArray(pp?.latest?.items) ? [...pp.latest.items, ...(Array.isArray(pp.features) ? pp.features : [])] : null;
+  if (!Array.isArray(both)) throw new Error("no article list in the page (category.latest.items missing)");
+  const items = both.filter((x, i) => x && x.permalink && both.findIndex((y) => y && y.permalink === x.permalink) === i);
   return items.filter((x) => x && x.permalink && x.title).map((x) => ({ src, key: normUrl(x.permalink), id: x.slug || x.permalink, type: "Article", title: decode(x.title), url: x.permalink,
     byline: x.authorHide ? "" : x.author?.name || "", description: decode(x.excerpt || ""), published: Number(x.timestamp) || Date.parse(x.date) || null, freshH: NBA_FRESH_H, label }));
 }
@@ -326,7 +334,7 @@ async function readFeed(feed, st, now) {
   if (feed.kind === "nbacat") {
     const r = await tfetch(feed.url, { headers: { ...UA, Accept: "text/html" } }, LIMIT_MS.page);
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    return parseNbaCategory(await r.text(), feed.src, feed.label).map((it) => ({ ...it, feedId: feed.id }));
+    return parseNbaCategory(await r.text(), feed.src, feed.label).map((it) => ({ ...it, feedId: feed.id, ...(feed.quiet ? { quiet: true, key: `q:${it.key}` } : {}) }));
   }
   const res = await tfetch(feed.url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; NBA-Command-Center articles watcher)", Accept: feed.kind === "espn" ? "application/json" : "application/rss+xml, application/xml, text/xml" } }, LIMIT_MS.page);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -444,6 +452,7 @@ export async function check(env, now = Date.now(), { feeds = FEEDS } = {}) {
     // Older than a day (a long feed's back pages coming round again after "seen" expires): mark, don't log.
     if (it.published && now - it.published > (it.freshH || 24) * 3600e3) { st.seen[it.key] = now; changed = true; continue; }
     let d = decide(it, rules, now);
+    if (it.quiet) d = { post: false, reason: "headlines only (read for the site's in-the-news count, never posted)" };   // 0.370.169
     if (first && d.post && it.published && now - it.published > FRESH_MIN * 60e3) d = { post: false, reason: "already out when the watcher started" };
     if (d.post && posted >= MAX_POSTS_PER_RUN) continue; // next run
     let sent = false;

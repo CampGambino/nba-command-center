@@ -44,10 +44,10 @@ const dayDiff = (a, b) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(
 const prevDay = (d, n = 1) => new Date(Date.parse(`${d}T12:00:00Z`) - n * 864e5).toISOString().slice(0, 10);
 
 /**
- * lines: candidate lines ({ kind, team, player, text, score, key }); seen: { claimKey: { first, nums, numsDay, prevNums, shown: [dates] } }.
+ * lines: candidate lines ({ kind, team, player, text, score, key }); seen: { claimKey: { first, nums, numsDay, prevNums, moved, shown: [dates] } }.
  * -> { claims: [claim], of: Map(line -> claim), seen }   (seen updated for today's sighting; `shown` is added by markShown)
  */
-export function buildLedger(lines, { seen = {}, today = null } = {}) {
+export function buildLedger(lines, { seen = {}, today = null, movedSeed = null } = {}) {
   // 1. Same subject, same words.
   const groups = new Map();
   for (const l of lines || []) {
@@ -103,11 +103,16 @@ export function buildLedger(lines, { seen = {}, today = null } = {}) {
     const shown = (prior?.shown || []).filter((d) => !today || d < today);
     let streak = 0;
     if (!changed && today) for (let d = prevDay(today); shown.includes(d); d = prevDay(d)) streak++;
+    // 0.370.169 (the user, 1/2/27, of the markdown for age: "so many types of notes that new or old detraction may work against some
+    // that should continue to be spotlighted despite being considered stale"): the day this claim's numbers last moved. A claim
+    // seen before this was kept takes the day from movedSeed (src/data/ledger-moved-seed.json, by hashKey of its key) or its first day.
+    const seeded = movedSeed ? [key, ...aka].map((x) => movedSeed[hashKey(x)]).find(Boolean) || null : null;
+    const moved = changed ? today : prior?.moved ?? (seeded && seeded >= first ? seeded : null) ?? first;
     const claim = { key, aka, team: best.team, player: best.player || null, game: best.game || null, kinds: [...new Set(sorted.map((l) => l.kind))], sources: sorted.length,
-      best, lines: sorted, first, isNew: first === today, changed, shownStreak: streak };
+      best, lines: sorted, first, moved, isNew: first === today, changed, shownStreak: streak };
     claims.push(claim);
     for (const l of ls) of.set(l, claim);
-    next[key] = { first, last: today, nums, numsDay: today, prevNums, shown: (prior?.shown || []).slice(-10) };
+    next[key] = { first, last: today, nums, numsDay: today, prevNums, moved, shown: (prior?.shown || []).slice(-10) };
     for (const a of aka) delete next[a];
   }
   return { claims, of, seen: next };

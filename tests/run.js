@@ -11339,6 +11339,84 @@ await bridgeChecks(ok, root);
       JSON.stringify(files.map((j) => [j.id, Object.entries(j.rot).map(([k, r]) => [k, r.length, Math.round(r.reduce((a, s) => a + (s[3] - s[2]), 0))]), String(j.rotFrom).slice(0, 40), j.fillWhy || null, j.incomplete || null])));
   }
   {
+    // 0.370.169 (the user, 1/2/27, of the home page's order: "not all national tv games are created equal … a peacock game on a busy
+    // night doesn't have the same impact as an ABC/ESPN primetime game. the best matchups are between the teams at the top of the
+    // standings or those with individual player rivalries/return games against former teams … new or old detraction may work against
+    // some that should continue to be spotlighted despite being considered stale … not all legends are equal")
+    const GW = await import("../src/anticipate/gameweight.js"), BR = await import("../src/anticipate/briefing.js"), LG = await import("../src/anticipate/legends.js"), LD = await import("../src/anticipate/ledger.js");
+    const g = (away, home, time, networks, extra = {}) => ({ d: "2027-01-05", away, home, time, networks, status: "confirmed", ...extra });
+    const w = (m, k) => m.get(k)?.w;
+    const abc = GW.tvWeights([g("BOS", "LAL", "8:30 PM", ["ABC"])]), dbl = GW.tvWeights([g("MIN", "HOU", "8:00 PM", ["NBC", "Peacock"]), g("PHX", "DEN", "10:00 PM", ["NBC", "Peacock"])]);
+    const same = GW.tvWeights([g("OKC", "PHI", "7:30 PM", ["ESPN"]), g("MIN", "TOR", "7:30 PM", ["Prime Video"])]), pea = GW.tvWeights([g("CHI", "IND", "7:00 PM", ["Peacock"])]);
+    const busy = GW.tvWeights([g("A1", "B1", "1:00 PM", ["ABC"]), g("A2", "B2", "7:00 PM", ["ESPN"]), g("A3", "B3", "9:30 PM", ["ESPN"]), g("A4", "B4", "10:00 PM", ["Prime Video"], { status: "dropped" })]);
+    const busy3 = GW.tvWeights([g("A1", "B1", "1:00 PM", ["ABC"]), g("A2", "B2", "7:00 PM", ["ESPN"]), g("A3", "B3", "9:30 PM", ["ESPN"])]);
+    ok(w(abc, "BOS@LAL") === 0.5 && w(dbl, "MIN@HOU") === 0.35 && w(dbl, "PHX@DEN") === 0.35 && w(same, "OKC@PHI") === 0.25 && w(same, "MIN@TOR") === 0.25 && w(pea, "CHI@IND") === 0.15
+      && w(busy, "A1@B1") === 0.5 && w(busy, "A2@B2") === 0.15 && !busy.has("A4@B4") && w(busy3, "A3@B3") === 0.15 && GW.tipMinutes("12:30 AM") === 30 && GW.tipMinutes("7:30 PM") === 1170 && GW.tipMinutes("TBD") === null,
+      "national TV by network and window (0.370.169): ABC 0.5; ESPN, NBC or Prime alone in its window 0.35, with another national game in its window 0.25; Peacock alone, or a game off ABC on a day of three or more, 0.15; a dropped game is not counted",
+      JSON.stringify([abc, dbl, same, pea, busy, busy3].map((m) => [...m].map(([k, v]) => [k, v.w]))));
+    const row = (tri, wn, l) => ({ tri, w: wn, l });
+    const S = { East: [row("BOS", 26, 8), row("NYK", 22, 11), row("CLE", 20, 13), row("ORL", 17, 16), row("BKN", 8, 25), row("NEW", 10, 1)], West: [row("OKC", 27, 6), row("DEN", 22, 11), row("HOU", 21, 11), row("LAL", 21, 12), row("SAS", 20, 13), row("MIN", 19, 14), row("PHX", 18, 15), row("DAL", 17, 15), row("SAC", 4, 28)] };
+    const P = GW.leaguePlaces(S), top = GW.standingsWeights([{ away: "BOS", home: "OKC" }, { away: "NYK", home: "DEN" }, { away: "CLE", home: "MIN" }, { away: "BOS", home: "SAC" }, { away: "NEW", home: "OKC" }, { away: "ORL", home: "DAL" }], S);
+    ok(P.get("OKC").place === 2 && P.get("NEW").place === 1 && P.get("NYK").place === 4 && P.get("DEN").place === 4 && w(top, "BOS@OKC") === 0.3 && w(top, "NYK@DEN") === 0.3 && w(top, "CLE@MIN") === 0.15
+      && !top.has("BOS@SAC") && !top.has("NEW@OKC") && !top.has("ORL@DAL") && /2nd and 3rd best records/.test(top.get("BOS@OKC").why) && /tied for the league's 4th-best record/.test(top.get("NYK@DEN").why),
+      "both teams near the top (0.370.169): both among the league's 6 best records 0.3, both among its 10 best 0.15, a tie shares the better place, and a team under 15 games played earns nothing",
+      JSON.stringify([[...P].map(([k, v]) => [k, v.place]), [...top]]));
+    const pgm = (d, team, opp) => ({ d, team, opp });
+    const R = GW.returnGames({ names: { a: "Jalen Green", b: "Dejounte Murray", c: "Devin Booker", d: "Nikola Jokić" }, games: [{ away: "NOP", home: "PHX" }, { away: "DEN", home: "NYK" }],
+      pg: { a: [pgm("2026-11-01", "NOP", "LAL"), pgm("2026-12-10", "PHX", "DAL")], b: [pgm("2026-11-01", "PHX", "LAL"), pgm("2026-12-10", "NOP", "PHX"), pgm("2026-12-20", "NOP", "DAL")], c: [pgm("2026-11-01", "PHX", "NOP")], d: [pgm("2026-11-01", "DEN", "NYK")] } });
+    ok(R.size === 2 && R.get("PHX|jalen green")?.w === 0.4 && R.get("PHX|jalen green").first && R.get("PHX|jalen green").from === "NOP" && R.get("PHX|jalen green").left === "2026-11-01" && R.get("NOP|dejounte murray")?.w === 0.15 && !R.get("NOP|dejounte murray").first
+      && GW.returnKey({ team: "DEN", player: "Nikola Jokić" }) === "DEN|nikola jokic",
+      "a return game (0.370.169): a player's first game against a team he played for this season adds 0.4 to his own lines, a later one 0.15; a player who has only played for his team gets nothing",
+      JSON.stringify([...R]));
+    // the rank's parts: the game's numbers are used as given, the old flat 0.25 stays for a national game with no tier, and the sum is told whole
+    const base = { kind: "streak", player: "A B", score: 4 }, rp = (l, o) => BR.lineRankParts(l, { prom: 0.5, ...o }), sum = (P0) => Object.values(P0).reduce((a, b) => a + b, 0);
+    const keys = Object.keys(rp(base, {}));
+    ok(rp(base, { national: true }).tv === 0.25 && rp(base, { national: true, tv: 0.5 }).tv === 0.5 && rp(base, { national: true, tv: 0.15 }).tv === 0.15 && rp(base, { top: 0.3, back: 0.4 }).top === 0.3 && rp(base, { top: 0.3, back: 0.4 }).back === 0.4
+      && keys.every((k) => k in BR.RANK_PART) && Object.keys(BR.RANK_PART).every((k) => keys.includes(k)) && Math.abs(BR.lineRank(base, { prom: 0.5, tv: 0.5, top: 0.3, back: 0.4 }) - sum(rp(base, { tv: 0.5, top: 0.3, back: 0.4 }))) < 1e-9
+      && /top: "both teams near the top", back: "against his former team"/.test(fs.readFileSync(path.join(root, "docs", "index.html"), "utf8")),
+      "the rank's new parts (0.370.169): national TV takes its tier, \"both teams near the top\" and \"against his former team\" are parts with a name in the code and on the home page, and a line's rank is still the sum of its parts (rule 12)",
+      JSON.stringify([rp(base, { national: true }), keys]));
+    // age: a run or a tally counts from the day its numbers last moved; an average counts from its first day; "new" is the first day only
+    const day = (n) => `2026-12-${String(n).padStart(2, "0")}`, lines = (n, avg) => [{ kind: "pstreak", team: "LAL", player: "Luka Doncic", text: `Luka Doncic has played 34+ minutes in ${n} straight games`, score: 5, key: "s" }, { kind: "split", team: "LAL", player: "Austin Reaves", text: `Austin Reaves averages ${avg} points at home this season`, score: 4, key: "a" }];
+    let seen = {}, L = null;
+    for (const [d, n, avg] of [[10, 230, "24.1"], [12, 231, "24.3"], [19, 231, "24.3"], [21, 232, "24.6"]]) { L = LD.buildLedger(lines(n, avg), { seen, today: day(d) }); seen = L.seen; }
+    const cS = L.claims.find((c) => c.player === "Luka Doncic"), cA = L.claims.find((c) => c.player === "Austin Reaves");
+    const L19 = (() => { let s2 = {}, X = null; for (const [d, n, avg] of [[10, 230, "24.1"], [12, 231, "24.3"], [19, 231, "24.3"]]) { X = LD.buildLedger(lines(n, avg), { seen: s2, today: day(d) }); s2 = X.seen; } return X; })();
+    const s19 = L19.claims.find((c) => c.player === "Luka Doncic");
+    const seeded = LD.buildLedger(lines(231, "24.3"), { seen: { [LD.claimKeyOf(lines(231, "24.3")[0])]: { first: day(1), last: day(20), nums: LD.buildLedger(lines(231, "24.3"), { today: day(20) }).seen[LD.claimKeyOf(lines(231, "24.3")[0])].nums, numsDay: day(20), prevNums: null, shown: [] } }, today: day(22),
+      movedSeed: { [LD.hashKey(LD.claimKeyOf(lines(231, "24.3")[0]))]: day(20) } }).claims.find((c) => c.player === "Luka Doncic");
+    const fr = (l, claim, today, first) => { const age = Math.round((Date.parse(today) - Date.parse(first)) / 864e5); return BR.lineRankParts(l, { prom: 0.5, age, stale: BR.staleOf(l, claim, age, today) }).fresh; };
+    ok(cS.moved === day(21) && cS.changed && cA.moved === day(21) && s19.moved === day(12) && !s19.changed && L.seen[cS.key].moved === day(21) && seeded.moved === day(20) && seeded.first === day(1)
+      && fr(lines(232, "24.6")[0], cS, day(21), day(10)) === 0 && fr(lines(231, "24.3")[0], s19, day(19), day(10)) === -1 && fr(lines(231, "24.3")[0], { ...s19, moved: day(15) }, day(19), day(10)) === -0.5
+      && fr(lines(232, "24.6")[1], cA, day(21), day(10)) === -1 && fr(lines(232, "24.6")[0], cS, day(10), day(10)) === 0.35 && fr({ kind: "pstreak", score: 4 }, null, day(21), day(10)) === -1
+      && fr({ kind: "streak", score: 4 }, { moved: day(21) }, day(21), day(10)) === -1 && fr({ kind: "pace", score: 4 }, { moved: day(21) }, day(21), day(10)) === -1
+      && BR.staleOf({ kind: "pstreak" }, { moved: day(25) }, 3, day(21)) === 0 && BR.staleOf({ kind: "pstreak" }, { moved: day(1) }, 3, day(21)) === 3 && ["pstreak", "milestone", "record", "lead", "venue", "team"].every((k) => BR.AGE_FROM_CHANGE.has(k)) && BR.AGE_FROM_CHANGE.size === 6,
+      "age from the last change (0.370.169): a hot run first seen 11 days ago whose count moved today is not marked down, one that has not moved in 7 days is (−1; 3 to 6 days −0.5), an average, a long standing streak and a total through N games keep their first day, a claim seen before the ledger kept the day takes it from the seed, and \"new\" is still only the first day",
+      JSON.stringify([cS.moved, cA.moved, s19.moved, seeded.moved, fr(lines(232, "24.6")[0], cS, day(21), day(10)), fr(lines(231, "24.3")[0], s19, day(19), day(10)), fr(lines(232, "24.6")[1], cA, day(21), day(10))]));
+    // legends in tiers
+    const H = { awards: { "NBA Most Valuable Player": [{ player: "Michael Jordan" }, { player: "Michael Jordan" }, { player: "Allen Iverson" }, { player: "Hakeem Olajuwon" }, { player: "Bill Walton" }], "NBA Finals Most Valuable Player": [{ player: "Hakeem Olajuwon" }, { player: "Hakeem Olajuwon" }, { player: "Bill Walton" }, { player: "Kawhi Leonard" }, { player: "Kawhi Leonard" }],
+      "NBA Defensive Player Of The Year": [{ player: "Ben Wallace" }, { player: "Rudy Gobert" }] } };
+    const T = LG.legendTiers({ history: H, scorers: [{ name: "LeBron James", pts: 43000 }, ...Array.from({ length: 20 }, (_, i) => ({ name: `Scorer Number${i}`, pts: 30000 - i })), { name: "Bernard King", pts: 19655 }], leaders: { lists: { ast: [["John Stockton", 15806], ["Chris Paul", 12000]], stl: [["Gary Payton", 2445]] } }, greats: ["Oscar Robertson"], also: ["Vince Carter"], active: (k) => k === "chris paul" || k === "rudy gobert" });
+    const B = (kind, player, text) => LG.legendBest({ kind, player, text }, T), rk = (l) => BR.lineRank(l, { prom: 0.5 });
+    const tierOf = (n) => [1, 2, 3].find((t) => T[t].has(LG.plain(n))) || 0;
+    ok(["Michael Jordan", "Hakeem Olajuwon", "LeBron James", "Oscar Robertson"].every((n) => tierOf(n) === 1) && ["Allen Iverson", "Bill Walton", "Kawhi Leonard", "John Stockton", "Vince Carter"].every((n) => tierOf(n) === 2)
+      && ["Bernard King", "Gary Payton", "Ben Wallace"].every((n) => tierOf(n) === 3) && tierOf("Chris Paul") === 2 && tierOf("Rudy Gobert") === 0 && tierOf("Dajuan Wagner") === 0
+      && JSON.stringify(B("unique", "Darius Acuff Jr.", "tied for the most by a player in his first 20 since 1976-77 (with Bernard King in 1977-78 and Michael Jordan in 1984-85)")) === JSON.stringify({ name: "Michael Jordan", tier: 1 })
+      && B("record", "A B", "A B: 2 steals from passing Gary Payton (2,445) for 5th all-time")?.tier === 3 && B("club", "A B", "one of four to do it since 1996-97 (with Gary Payton II and Chris Boucher)") === null
+      && B("unique", "A B", "tied for the most since 1993-94 (with Dajuan Wagner in 2002-03)") === null && B("record", "A B", "A B: 3 points from passing Allen Iverson for 28th all-time")?.tier === 2
+      && Math.abs(rk({ kind: "unique", score: 4, legend: "x", legendTier: 1 }) - rk({ kind: "unique", score: 4 }) - 0.6) < 1e-9 && Math.abs(rk({ kind: "unique", score: 4, legend: "x", legendTier: 2 }) - rk({ kind: "unique", score: 4 }) - 0.35) < 1e-9
+      && Math.abs(rk({ kind: "unique", score: 4, legend: "x", legendTier: 3 }) - rk({ kind: "unique", score: 4 }) - 0.15) < 1e-9,
+      "legends in tiers (0.370.169): two MVPs, an MVP with two Finals MVPs, the top five in points or a name on his own list are the greats (0.6); the rest of the old list 0.35; a retired player on an all-time list or a Defensive Player of the Year 0.15; the line takes its best name; Gary Payton II is not Gary Payton; Dajuan Wagner adds nothing",
+      JSON.stringify([[1, 2, 3].map((t) => [...T[t].values()]), B("record", "A B", "A B: 2 steals from passing Gary Payton (2,445) for 5th all-time"), B("club", "A B", "one of four to do it since 1996-97 (with Gary Payton II and Chris Boucher)")]));
+    // the real files: who the greats are today
+    const rjs = (re) => { const f = fs.readdirSync(path.join(root, "src", "data")).filter((x) => re.test(x)).sort().pop(); return JSON.parse(fs.readFileSync(path.join(root, "src", "data", f), "utf8")); };
+    const RT = LG.legendTiers({ history: rjs(/^nba-history-.*\.json$/), scorers: rjs(/^nba-career-scorers-.*\.json$/), leaders: rjs(/^career-leaders-.*\.json$/) });
+    ok(RT[1].size >= 18 && RT[1].size <= 26 && ["michael jordan", "lebron james", "kareem abdul-jabbar", "bill russell", "wilt chamberlain", "magic johnson", "larry bird", "tim duncan", "kobe bryant", "stephen curry", "nikola jokic", "shaquille o'neal"].every((k) => RT[1].has(k))
+      && ["allen iverson", "dwyane wade", "oscar robertson", "jerry west"].every((k) => RT[2].has(k)) && RT[3].size > 100 && [...RT[3].keys()].every((k) => !RT[1].has(k) && !RT[2].has(k)),
+      "the legend tiers on the real files (0.370.169): the greats are about twenty names with Jordan, James, Abdul-Jabbar, Russell, Chamberlain, Johnson, Bird, Duncan, Bryant, Curry, Jokić and O'Neal among them; Iverson, Wade, Robertson and West are in the second tier; no name is in two tiers",
+      JSON.stringify([[...RT[1].values()], RT[2].size, RT[3].size]));
+  }
+  {
     // bridge v125 (the user, 12/31, of "25. Donovan Mitchell · 1,930" in gold under the top five and the dots: "I don't need a golden
     // highlight for the active player if they are not in the main list … the elipses partitions the main list from the active player")
     const B = fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8");

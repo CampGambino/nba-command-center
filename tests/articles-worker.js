@@ -549,7 +549,7 @@ export async function articlesChecks(ok) {
   // 0.136.0: NBA.com's Power Rankings and Kia ladders (the user, 11/20). No feed: the category page's own article list.
   {
     const { FEEDS, parseNbaCategory } = await import("../cloudflare/articles-worker.js");
-    const nbaFeeds = FEEDS.filter((f) => f.src === "nba"), mvp = nbaFeeds.find((f) => f.id === "nba:mvp-ladder");
+    const nbaFeeds = FEEDS.filter((f) => f.src === "nba" && f.day != null), mvp = nbaFeeds.find((f) => f.id === "nba:mvp-ladder");   // the three weekly columns (0.370.169: the news page is tested below)
     const T = Date.parse("2026-11-20T16:05:00Z"), H = 3600e3;   // minute 05: slot 1 of 3, the MVP ladder's
     const art = (slug, title, by, ts) => ({ permalink: `https://www.nba.com/news/${slug}`, slug, title, author: { name: by }, authorHide: false, excerpt: "Dek &amp; more.", date: new Date(ts - 20 * H).toISOString(), timestamp: ts });
     let list = [art("kia-mvp-ladder-nov-13-2026", "Kia MVP Ladder: Luka and Wemby lead", "Shaun Powell", T - 7 * 24 * H)];
@@ -597,6 +597,52 @@ export async function articlesChecks(ok) {
         onItsDay(pr, at("2026-11-23T21:30:00Z")), onItsDay(pr, at("2026-11-24T04:55:00Z")), onItsDay(pr, at("2026-11-24T05:05:00Z")), onItsDay(rk, at("2026-11-26T17:10:00Z")), onItsDay({}, at("2026-11-26T17:10:00Z")), onItsDay(mvp, at("2026-11-20T18:05:00Z"), "2026-11-20"), onItsDay(mvp, at("2026-11-21T17:05:00Z"), "2026-11-20"), onItsDay(mvp, at("2026-11-27T16:05:00Z"), "2026-11-20")];
       ok(JSON.stringify(when) === "[true,false,true,false,false,true,true,false,true,true,false,true,true]",
         "articles (0.136.1): an NBA.com column is read on its day from 6 AM ET to midnight (Friday 11:05 AM yes, 5:30 AM no; Monday 11:55 PM yes, 12:05 AM Tuesday no) and noon to 12:15 PM the next day; other feeds always; posted today: not again today, yes at the next noon and the next week", JSON.stringify(when));
+    } finally { globalThis.fetch = realFetch; }
+  }
+  // 0.370.169 (the user, 1/2/27, of the sources behind "in the news": "I think we can add nba.com articles as well as a third source"):
+  // NBA.com's news page, logged for /headlines and never posted; a column it also carries still posts from the column's own feed.
+  {
+    const { FEEDS, parseNbaCategory } = await import("../cloudflare/articles-worker.js");
+    const { handleHeadlines, _resetHeadlinesCache } = await import("../cloudflare/headlines.js");
+    const news = FEEDS.find((f) => f.id === "nba:news"), mvp = FEEDS.find((f) => f.id === "nba:mvp-ladder");
+    const T = Date.parse("2027-01-01T17:00:00Z"), H = 3600e3;   // a Friday, minute 00: slot 0 of 3, the news page's
+    const art = (slug, title, by, ts) => ({ permalink: `https://www.nba.com/news/${slug}`, slug, title, author: { name: by }, authorHide: false, excerpt: "Dek.", date: new Date(ts).toISOString(), timestamp: ts });
+    const ladder = art("kia-mvp-ladder-jan-1-2027", "Kia MVP Ladder: Cooper Flagg keeps climbing", "Shaun Powell", T + 10 * 60e3);
+    let latest = [art("old-story", "Hornets guard to miss two weeks", "Associated Press", T - 5 * H)], features = [art("year-in-review", "Year in Review: 26 key NBA storylines", "Jeff Zillgitt", T - 30 * H), latest[0]];
+    const newsPage = () => `<html><script id="__NEXT_DATA__" type="application/json">${JSON.stringify({ props: { pageProps: { layout: {}, features, latest: { count: latest.length, items: latest } } } })}</script></html>`;
+    const catPage = () => `<html><script id="__NEXT_DATA__" type="application/json">${JSON.stringify({ props: { pageProps: { category: { latest: { items: column } } } } })}</script></html>`;
+    let column = [];
+    const parsed = parseNbaCategory(newsPage(), "nba", "News");
+    ok(news && news.quiet && news.kind === "nbacat" && news.url === "https://www.nba.com/news" && news.day == null && parsed.length === 2 && parsed[0].title.startsWith("Hornets guard") && parsed[1].title.startsWith("Year in Review") && parsed[0].key === "nba.com/news/old-story",
+      "articles (0.370.169): NBA.com's news page is a feed of its own, and its page reads as its latest stories and its features, each once", JSON.stringify([news, parsed.map((x) => x.title)]));
+    const kv = new Map([["state", JSON.stringify({ started: 1, seen: {}, errors: {}, base: null, lastWrite: 0 })]]), posts = [];
+    const env = { DISCORD_WEBHOOK: "https://discord.com/api/webhooks/5/test-t", STATE: { get: async (k, t) => (kv.has(k) ? (t === "json" ? JSON.parse(kv.get(k)) : kv.get(k)) : null), put: async (k, v) => kv.set(k, v) } };
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async (u, o = {}) => {
+      u = String(u);
+      if (u === "https://www.nba.com/news") return new Response(newsPage(), { status: 200 });
+      if (u.startsWith("https://www.nba.com/news/category/")) return new Response(catPage(), { status: 200 });
+      if (u.startsWith("https://discord.com/")) { posts.push(JSON.parse(o.body)); return new Response("{}", { status: 200 }); }
+      return new Response("", { status: 404 });
+    };
+    try {
+      await articlesCheck(env, T, { feeds: [news] });                       // its first read: what is there is already out
+      await articlesCheck(env, T - 55 * 60e3, { feeds: [mvp] });            // the column's own first read (minute 05, its slot), before the new ladder is up
+      const first = JSON.parse(kv.get("log") || "[]").length === 0 && posts.length === 0 && JSON.parse(kv.get("state")).feedStarted["nba:news"] > 0;
+      latest = [art("davis-traded", "Wizards deal Anthony Davis to Warriors", "NBA.com News Services", T + 12 * 60e3), ladder, ...latest];
+      features = [ladder, ...features]; column = [ladder];
+      await articlesCheck(env, T + 15 * 60e3, { feeds: [news] });           // minute 15: its slot again
+      const log1 = JSON.parse(kv.get("log") || "[]"), st1 = JSON.parse(kv.get("state"));
+      const quietOk = posts.length === 0 && log1.length === 2 && log1.every((x) => x.posted === false && /headlines only/.test(x.reason) && x.src === "nba" && x.key.startsWith("q:")) && st1.seen["q:nba.com/news/davis-traded"] && !st1.seen["nba.com/news/kia-mvp-ladder-jan-1-2027"];
+      await articlesCheck(env, T + 20 * 60e3, { feeds: [mvp] });            // minute 20: the column's slot
+      const log2 = JSON.parse(kv.get("log") || "[]");
+      ok(first && quietOk && posts.length === 1 && posts[0].embeds[0].title.startsWith("Kia MVP Ladder: Cooper Flagg") && log2.filter((x) => x.posted).length === 1,
+        "articles (0.370.169): a story on NBA.com's news page is logged for the headlines and not posted; a column the news page also shows still posts once, from the column's own feed", JSON.stringify({ first, quietOk, posts: posts.map((p) => p.embeds[0].title), log: log2.map((x) => [x.key, x.posted, x.reason]) }));
+      _resetHeadlinesCache();
+      const hr = await handleHeadlines(new Request("https://x/headlines"), env, new URL("https://x/headlines"), T + 25 * 60e3), hj = await hr.json();
+      ok(hj.headlines.length === 2 && hj.headlines.filter((h) => /Kia MVP Ladder/.test(h.title)).length === 1 && hj.headlines.some((h) => /Anthony Davis/.test(h.title) && h.src === "nba" && h.posted === false) && "nba:news" in hj.sources && hj.sources["nba:news"].items === 4,
+        "headlines (0.370.169): NBA.com's news stories are in /headlines, a story read from the news page and from its column's page is one headline, and the news page's last read is in the sources", JSON.stringify(hj));
+      _resetHeadlinesCache();
     } finally { globalThis.fetch = realFetch; }
   }
   // 0.134.0: Front Office Sports' basketball tag (the user, 11/20). WordPress feed: CDATA writer and category, the whole

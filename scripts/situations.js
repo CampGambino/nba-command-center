@@ -279,6 +279,7 @@ fs.writeFileSync(path.join(root, "docs", "data", "situations.json"), JSON.string
 // with NBA.com's official transactions as the fallback for changes ESPN hasn't caught up to.
 const coachTeams = {}; // tri -> head coach's name, from ESPN's rosters (for the coaching records)
 const rosterPos = {}; // espn id -> ESPN's position label, from the same rosters (0.117: the odd lines' position rules)
+const rosterNames = new Set(); // 0.370.169: every name on an ESPN roster as read by this build (an injured player who has not played this season is still in the league: the legend tiers)
 const rosterChanges = await (async () => {
   const { currentTeams, readMoves, readEspnRoster, ESPN_ROSTER, MOVES_URL, NBA_TEAM_ID, readJson, rosterValid, movesValid, keptRoster, rosterBlock, carryMoves, ROSTER_KEEP_DAYS } = await import("../src/rosters/current.js");
   const { full } = await import("../src/site/complaint.js");
@@ -300,7 +301,7 @@ const rosterChanges = await (async () => {
     if (k) { espn[tri] = k.players; asOf[tri] = k.asOf; if (k.coach) coachTeams[tri] = k.coach; keptTeams.push(`${tri} (${r.error}; the roster read ${k.asOf} is used)`); }
     else lost.push([tri, r.error]);
   }));
-  for (const list of Object.values(espn)) for (const p of list) if (p.pos) rosterPos[p.id] = p.pos;
+  for (const list of Object.values(espn)) for (const p of list) { if (p.pos) rosterPos[p.id] = p.pos; if (p.name) rosterNames.add(p.name); }
   const problems = [...keptTeams.map((x) => `kept: ${x}`), ...lost.map(([tri, e]) => `${tri} ${e}`)];
   // Handled where it is raised (a kept roster) goes to the log; what could not be made good goes to the box (rule 18).
   if (lost.length) warnings.push(full({ source: "ESPN", about: lost.length === 1 ? `${lost[0][0]}'s roster` : `${lost.length} teams' rosters (${lost.map((x) => x[0]).join(", ")})`,
@@ -2268,7 +2269,14 @@ try {
       try {
         const { buzzCounts } = await import("../src/anticipate/buzz.js");
         const r = await fetch("https://ncc-articles.dukie0813.workers.dev/headlines", { signal: AbortSignal.timeout(15000) });
-        if (r.ok) buzz = buzzCounts((await r.json()).headlines || [], { players: cand.all.map((l) => l.player).filter(Boolean), teams: cand.games.flatMap((g) => [g.away, g.home]), league: Object.values(NAMES) });
+        if (r.ok) {
+          const hj = await r.json(), hs = hj.headlines || [], bySrc = {};
+          for (const h of hs) bySrc[h.src || "?"] = (bySrc[h.src || "?"] || 0) + 1;
+          // 0.370.169: which sources the count is made of, in the build's log (NBA.com's news page is new; a session cannot read the Worker)
+          const nn = hj.sources?.["nba:news"];
+          console.log(`headlines: ${hs.length} in the last ${hj.hours || 72} hours (${Object.entries(bySrc).sort((x, y) => y[1] - x[1]).map(([k, n]) => `${k} ${n}`).join(", ") || "none"}); NBA.com's news page ${nn?.readAt ? `last read ${new Date(nn.readAt).toISOString()} (${nn.items} stories${nn.problem ? `; ${nn.problem}` : ""})` : nn?.problem ? `not read: ${nn.problem}` : "not read yet"}`);
+          buzz = buzzCounts(hs, { players: cand.all.map((l) => l.player).filter(Boolean), teams: cand.games.flatMap((g) => [g.away, g.home]), league: Object.values(NAMES) });
+        }
       } catch (e) { console.error(`headlines not read: ${e.message}`); }
       // 0.138: the ledger: one record per claim across every detector, with what was seen and shown on earlier days.
       const { buildLedger, markShown, pageKey, hashKey } = await import("../src/anticipate/ledger.js");
@@ -2281,16 +2289,34 @@ try {
         for (const l of cand.all) { if (!l.was) continue; const o = { ...l, text: l.was };
           if (!(lineKey(l) in seen) && lineKey(o) in seen) seen[lineKey(l)] = seen[lineKey(o)];
           if (!(claimKeyOf(l) in ledgerSeen) && claimKeyOf(o) in ledgerSeen) ledgerSeen[claimKeyOf(l)] = ledgerSeen[claimKeyOf(o)]; } }
-      // 0.212.0: a line measured against a legend (Michael Jordan, not Dajuan Wagner) ranks 0.3 higher (src/anticipate/legends.js)
+      // 0.212.0: a line measured against a legend (Michael Jordan, not Dajuan Wagner) ranks higher (src/anticipate/legends.js)
+      // 0.370.169 (the user, 1/2/27: "not all legends are equal"): by the tier of the name (legendTiers; LEGEND_W in briefing.js)
       try {
-        const { legendSet, legendIn } = await import("../src/anticipate/legends.js");
+        const { legendTiers, legendBest, plain: plainName } = await import("../src/anticipate/legends.js");
         const rj = (f) => { const p = path.join(root, "src", "data", f); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, "utf8")) : null; };
-        const legends = legendSet({ history: latestData(/^nba-history-.*\.json$/), scorers: latestData(/^nba-career-scorers-.*\.json$/), leaders: latestData(/^career-leaders-.*\.json$/), also: rj("legends-also.json")?.names || [] });
-        let n = 0; for (const l of cand.all) { const who = legendIn(l, legends); if (who) { l.legend = who; n++; } }
-        console.log(`legends: ${legends.size} names; ${n} of ${cand.all.length} lines are measured against one`);
+        const also = rj("legends-also.json") || {}, playing = new Set([...Object.values(NAMES), ...Object.keys(args.prep?.stars || {}), ...rosterNames].map(plainName));
+        const tiers = legendTiers({ history: latestData(/^nba-history-.*\.json$/), scorers: latestData(/^nba-career-scorers-.*\.json$/), leaders: latestData(/^career-leaders-.*\.json$/), also: also.names || [], greats: also.greats || [], active: (k) => playing.has(k) });
+        const n = { 1: 0, 2: 0, 3: 0 }; for (const l of cand.all) { const who = legendBest(l, tiers); if (who) { l.legend = who.name; l.legendTier = who.tier; n[who.tier]++; } }
+        console.log(`legends: ${tiers[1].size} greats, ${tiers[2].size} others, ${tiers[3].size} more from the all-time lists; of ${cand.all.length} lines ${n[1]}, ${n[2]} and ${n[3]} are measured against one`);
       } catch (e) { console.error(`legends not marked: ${e.message}`); }
-      const ledger = buildLedger(cand.all, { seen: ledgerSeen, today: watch.today });
-      const b = briefing({ all: cand.all, games: cand.games, stars: args.prep?.stars || {}, nationalGames: nat, seen, today: watch.today, buzz, ledger });
+      // 0.370.169: the day a claim's numbers last moved, for claims the ledger saw before it kept that day (one-time seed, made from
+      // the ledger's own history 12/22/26 to 1/2/27 by tools/ledger-moved-seed.mjs; a ledger key lasts 30 days, so it can go after 2/1/27)
+      let movedSeed = null;
+      try { const f = path.join(root, "src", "data", "ledger-moved-seed.json"); if (fs.existsSync(f)) movedSeed = JSON.parse(fs.readFileSync(f, "utf8")).moved || null; } catch (e) { console.error(`ledger seed not read: ${e.message}`); }
+      // 0.370.169 (the user, 1/2/27): what the game itself is worth: national TV by network and window, both teams near the top of the
+      // standings, a player against a team he left this season (src/anticipate/gameweight.js)
+      let tvOf = null, topOf = null, backOf = null;
+      try {
+        const { tvWeights, standingsWeights, returnGames, returnKey } = await import("../src/anticipate/gameweight.js");
+        const natToday = (args.national?.upcoming || []).filter((g) => g.d === watch.today && g.status !== "dropped");
+        const tv = tvWeights(natToday), top = standingsWeights(cand.games, JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "standings.json"), "utf8")));
+        const back = returnGames({ pg: playerGames(rows), names: NAMES, games: cand.games, nowTeam: (id) => (rosterChanges[id] ? rosterChanges[id].team || null : null) });
+        tvOf = new Map([...tv].map(([k, v]) => [k, v.w])); topOf = new Map([...top].map(([k, v]) => [k, v.w]));
+        backOf = (l) => (l.player ? back.get(returnKey(l))?.w || 0 : 0);
+        console.log(`game weights: national TV ${[...tv].map(([k, v]) => `${k} +${v.w} (${v.why})`).join(", ") || "none tonight"}; standings ${[...top].map(([k, v]) => `${k} +${v.w} (${v.why})`).join(", ") || "none"}; against a former team ${[...back].map(([k, v]) => `${k.split("|")[1]} (${k.split("|")[0]}, from ${v.from}${v.first ? ", first game back" : ""}) +${v.w}`).join(", ") || "none"}`);
+      } catch (e) { console.error(`game weights not made (national TV keeps its flat 0.25): ${e.message}`); }
+      const ledger = buildLedger(cand.all, { seen: ledgerSeen, today: watch.today, movedSeed });
+      const b = briefing({ all: cand.all, games: cand.games, stars: args.prep?.stars || {}, nationalGames: nat, seen, today: watch.today, buzz, ledger, tvOf, topOf, backOf });
       fs.writeFileSync(seenFile, JSON.stringify(b.seen));
       // 0.208.10 (the user, 12/1: "Yes"): the game cards ranked like the home page. tonight.json was written above with the
       // detectors' own scores (kept if this step fails); its cards are now rebuilt from the same candidates with the briefing's rank.

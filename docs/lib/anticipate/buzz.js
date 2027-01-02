@@ -2,7 +2,8 @@
  * In the news (0.70). The user (11/15): "there is plenty of context behind some of these in the zeitgeist that bounce
  * around nba twitter but wouldn't be accessible through game notes or stats, so knowing when to display or promote
  * them can be tricky." The closest thing we can read for free is what the news is writing about: the articles
- * watcher's last 72 hours of ESPN and Athletic headlines (the Worker's /headlines). A player or team in several
+ * watcher's last 72 hours of headlines (the Worker's /headlines: ESPN, The Athletic and its live blog, Front Office Sports,
+ * NBA.com's three columns and, since 0.370.169 on the user's word, NBA.com's news page). A player or team in several
  * headlines is a story people are already talking about, so his lines move up the briefing.
  *
  * buzzCounts(headlines, { players: [name], teams: [tri] }) -> { players: { name: n }, teams: { tri: n }, titles: { name|tri: [title] } }

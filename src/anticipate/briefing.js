@@ -147,10 +147,26 @@ export function lineRank(l, opts = {}) {
 }
 /** 0.252.0 (the user, 12/5: "I'd also like to see the score or weight for the notes on the command center"): lineRank's
  *  pieces, by name, so the page can show what put a line where it is. Their sum is lineRank. */
-export const RANK_PART = { score: "detector score", who: "who it's about", stat: "kind of stat", applies: "applies tonight", outlier: "out of line with the league", edge: "matchup edge", tv: "national TV", fresh: "new or old", rare: "rare", news: "in the news", ledger: "seen before / updated", legend: "vs a legend" };
+export const RANK_PART = { score: "detector score", who: "who it's about", stat: "kind of stat", applies: "applies tonight", outlier: "out of line with the league", edge: "matchup edge", tv: "national TV", top: "both teams near the top", back: "against his former team", fresh: "new or old", rare: "rare", news: "in the news", ledger: "seen before / updated", legend: "vs a legend" };
+/** 0.370.169 (the user, 1/2/27: "for the vs. a legend portion, not all legends are equal. a generalization needs to be scaled for the
+ *  greats down to the players no longer in the league"): what a comparison is worth by the tier of the name in it
+ *  (src/anticipate/legends.js legendTiers). The three numbers were put to him that night ("those 4 sound fine"); a line marked
+ *  with no tier keeps WHO.legend. */
+export const LEGEND_W = { 1: 0.6, 2: 0.35, 3: 0.15 };
+/** 0.370.169 (the user, 1/2/27: "so many types of notes that new or old detraction may work against some that should continue to be
+ *  spotlighted despite being considered stale"): for the kinds below, the markdown for age counts from the day the line's numbers
+ *  last moved (the ledger's `moved`), not from the day its sentence was first seen. "New today" is still only a line's first day.
+ *  Which kinds is mine and his to change: a hot or cold run ("35+ points in 3 straight"), a distance to a mark (a milestone, a
+ *  record chase), a run of leading his team, and a team's own run or tally. Left out on purpose, measured on the 1/2/27 slate:
+ *  every kind (an average moves with every game: 520 of 623 marked-down lines would have lost the markdown), and the two kinds
+ *  whose numbers move every night he plays without the story moving, "streak" (a long standing run at a low bar: with it in,
+ *  "10+ points in 248 straight games" and four like it stood in the first 17 and one took a record line's place on a game's
+ *  card) and "pace" (a total through N games). */
+export const AGE_FROM_CHANGE = new Set(["pstreak", "milestone", "record", "lead", "venue", "team"]);
+export const staleOf = (l, claim, age, today) => (AGE_FROM_CHANGE.has(l.kind) && claim?.moved && today ? Math.max(0, Math.min(age, dayDiff(claim.moved, today))) : age);
 /** The non-zero pieces, rounded to hundredths, for the page: { score: 4.2, who: 0.81, … } */
 export const compactParts = (P) => Object.fromEntries(Object.entries(P).filter(([, v]) => Math.abs(v) >= 0.005).map(([k, v]) => [k, Math.round(v * 100) / 100]));
-export function lineRankParts(l, { prom = 0.5, age = 0, national = false, news = 0, led = 0 } = {}) {
+export function lineRankParts(l, { prom = 0.5, age = 0, stale = age, national = false, tv = null, top = 0, back = 0, news = 0, led = 0 } = {}) {
   // a team line that sets one side's numbers against the other's (an edge, a run against a run) is the matchup itself
   const edge = l.edge && !l.player ? WHO.edge : 0;
   // 0.208.14 (the user, 12/2, of Stephen Curry's and Anthony Edwards's absences at #791 and #604: "compromise on stars and meet
@@ -158,12 +174,16 @@ export function lineRankParts(l, { prom = 0.5, age = 0, national = false, news =
   // absence score's cut for a long absence (src/injuries/impact.js: ×0.6, here ×0.8) and the age markdown (−0.5, not −1)
   const starLong = l.kind === "injury" && prom >= LONG_OUT.star && (l.missed || 0) >= LONG_OUT.missed;
   const score = starLong ? (l.score || 0) * (LONG_OUT.starFresh / LONG_OUT.fresh) : (l.score || 0);
-  const fresh0 = age === 0 ? 0.35 : AGELESS.has(l.kind) ? 0 : age >= 7 ? -1 : age >= 3 ? -0.5 : 0, fresh = starLong ? Math.max(fresh0, LONG_OUT.age) : fresh0;
+  const fresh0 = age === 0 ? 0.35 : AGELESS.has(l.kind) ? 0 : stale >= 7 ? -1 : stale >= 3 ? -0.5 : 0, fresh = starLong ? Math.max(fresh0, LONG_OUT.age) : fresh0;
   const rare = l.rare || RARE_KINDS.has(l.kind) ? 0.3 : 0;
   const who = whoWeight(l, prom);
-  return { score, who, stat: statPart(l, who), applies: appliesTonight(l) ? APPLY.w : l.applies === false ? -APPLY.no : 0, outlier: OUT.w * outExtreme(l.out), edge, tv: national ? 0.25 : 0, fresh, rare, news, ledger: led, legend: l.legend ? WHO.legend : 0 };
+  return { score, who, stat: statPart(l, who), applies: appliesTonight(l) ? APPLY.w : l.applies === false ? -APPLY.no : 0, outlier: OUT.w * outExtreme(l.out), edge, tv: tv ?? (national ? 0.25 : 0), top, back, fresh, rare, news, ledger: led, legend: l.legend ? LEGEND_W[l.legendTier] ?? WHO.legend : 0 };
 }
-export function briefing({ all, games = [], stars = {}, nationalGames = new Set(), seen = {}, today, topN = 10, deepN = 5, buzz = null, ledger = null }) {
+export function briefing({ all, games = [], stars = {}, nationalGames = new Set(), seen = {}, today, topN = 10, deepN = 5, buzz = null, ledger = null, tvOf = null, topOf = null, backOf = null }) {
+  // 0.370.169: what a game adds to every line of it (tvOf, topOf: Map "AWAY@HOME" -> number; src/anticipate/gameweight.js) and what a
+  // player's game against a team he left adds to his own lines (backOf(line) -> number). A game with no entry in tvOf is worth
+  // the old flat 0.25 when it is in nationalGames.
+  const gameParts = (l, game) => ({ national: nationalGames.has(game), tv: tvOf?.has(game) ? tvOf.get(game) : null, top: topOf?.get(game) || 0, back: backOf ? backOf(l) || 0 : 0 });
   const gameOf = new Map();
   for (const g of games) { gameOf.set(g.away, `${g.away}@${g.home}`); gameOf.set(g.home, `${g.away}@${g.home}`); }
   const next = {};
@@ -196,7 +216,7 @@ export function briefing({ all, games = [], stars = {}, nationalGames = new Set(
     // line since 11/22, came in at 268th with a week's markdown on its first day in the list) or a title race (told only on
     // the nights its leaders meet)
     const game = gameOf.get(l.team);
-    const parts = lineRankParts(l, { prom, age, national: nationalGames.has(game), news: buzzBoost(l, buzz), led: ledgerAdjust(claim) });
+    const parts = lineRankParts(l, { prom, age, stale: staleOf(l, claim, age, today), ...gameParts(l, game), news: buzzBoost(l, buzz), led: ledgerAdjust(claim) });
     const rank = Object.values(parts).reduce((a, b) => a + b, 0);
     const inNews = l.player && buzz?.players?.[l.player] ? buzz.players[l.player] : 0;
     scored.push({ ...l, game, prom, age, news: inNews, rank: Math.round(rank * 100) / 100, w: compactParts(parts), key, claim: claim?.key || null, status: claim ? (claim.isNew && !(l.agedDays > 0) ? "new" : claim.changed ? "updated" : "seen") : null,   /* 0.370.13 (the 12/17 review, finding 12; his ruling 4 of 12/8): a dated happening already ageing through its shelf is never marked New, however newly its sentence is printed */ sources: claim ? claim.kinds.length : 1 });
@@ -212,7 +232,7 @@ export function briefing({ all, games = [], stars = {}, nationalGames = new Set(
     const starOut = l.kind === "injury" && /^(out|doubtful)$/i.test(l.status || "") ? Math.max(0, ...(l.who || []).map((n) => stars[n] ?? 0)) : 0;
     const first = [l.firstSeen, next[key] || today].filter(Boolean).sort()[0];
     const age = Math.max(today ? dayDiff(first, today) : 0, l.kind === "injury" ? 2 * (l.missed || 0) : 0);
-    return Math.round(lineRank(l, { prom: promOf(l, stars, starOut), age, national: nationalGames.has(gameOf.get(l.team)), news: buzzBoost(l, buzz) }) * 100) / 100;
+    return Math.round(lineRank(l, { prom: promOf(l, stars, starOut), age, stale: staleOf(l, ledger?.of?.get(l) || null, age, today), ...gameParts(l, gameOf.get(l.team)), news: buzzBoost(l, buzz) }) * 100) / 100;
   };
   const pick = (list, n, { perGame, perKind }) => {
     const out = [], g = {}, k = {}, p = new Set();
