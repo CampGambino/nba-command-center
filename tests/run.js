@@ -11483,8 +11483,9 @@ await bridgeChecks(ok, root);
     const dated = Array.from({ length: 27 }, (_, i) => ({ d: `2026-${i < 10 ? "11" : "12"}-${String((i < 10 ? i : i - 10) + 1).padStart(2, "0")}` }));
     const B8 = BR8.briefing({ all: [twenty, ten], games: [{ away: "BBB", home: "AAA" }], stars: { "Luka Dončić": 1 }, seen: {}, today: "2027-01-02" }), f8 = (re) => B8.ranked.concat(B8.more || []).find((l) => re.test(l.text));
     ok(twenty.firstSeen === "2026-12-14" && !ten.firstSeen && TR.barDay(dated, 27, 21) === "2026-12-11" && TR.barDay(dated, 19, 50) === null && TR.barDay(dated, 27, null) === null && TR.barDay(dated.slice(0, 5), 27, 21) === null
-      && f8(/20\+ points in 27/)?.age === 19 && f8(/10\+ points in 232/)?.age === 0,
-      "a second run's age (0.370.172): the line dates from the day the run reached its bar (its 21st game), so on the day it is first said it is an old story like the run beside it, not new today; a run under its bar has no such day",
+      && f8(/20\+ points in 27/)?.age === 19 && f8(/10\+ points in 232/)?.age === 0
+      && twenty.rare === true && !ten.rare && !by(/made a three in 66/).rare && BR8.lineRankParts(twenty, { prom: 1, age: 19 }).rare === 0.3 && BR8.lineRankParts(ten, { prom: 1, age: 19 }).rare === 0,
+      "a second run's age (0.370.172): the line dates from the day the run reached its bar (its 21st game), so on the day it is first said it is an old story like the run beside it, not new today; a run under its bar has no such day; and a run that stands against the league this season carries the rare flag (0.370.173), worth 0.3",
       JSON.stringify([twenty.firstSeen, TR.barDay(dated, 27, 21), f8(/20\+ points in 27/), f8(/10\+ points in 232/)].map((x) => (x && x.text ? [x.text.slice(0, 30), x.isNew, x.age] : x))));
   }
   {

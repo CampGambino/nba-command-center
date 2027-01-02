@@ -200,6 +200,10 @@ export const STANDS = { none: 0.7, season: 3 };
  * no more than STANDS.season players are there (the number is mine). Dončić's 20+ points in all 27 of his games: two players
  * (Gilgeous-Alexander 30). Lillard's made three in 66 straight has 19 this season, and five players have a longer one.
  */
+// 0.370.173 (the user, 1/2/27, 10:10 AM, of the two 20+ runs at 68th and 73rd after 0.370.172 had taken them from 6th and 7th:
+// "60s and 70s are too low"): a run that stands this way is one that no more than three players in the league have this season,
+// which is what the rank's "rare" part is for, so its line carries the flag (+0.3, the part's own number). With the age of an
+// old story and that part, the two lines sit in the 40s, and in the 30s on a day the run has moved (the ledger's +0.25).
 export const seasonStands = (s) => s.seasonAbove != null && s.seasonAbove <= STANDS.season && s.bar != null && (s.seasonPart ?? 0) >= s.bar;
 export const runStands = (s, longestActive) => Boolean(s.hist) || (s.ownBest != null && s.length > s.ownBest) || (longestActive != null && s.length >= longestActive) || seasonStands(s);
 function streakLines(trends, teams) {
@@ -245,7 +249,7 @@ function streakLines(trends, teams) {
     // of his own career once it is half the bar (s.ownBest: his longest before).
     const mine = !hist && s.bar && s.length < s.bar && s.ownBest != null && s.length > s.ownBest && s.length >= s.bar / 2 ? `; the longest run of his career${s.ownBest >= 5 ? ` (his longest before: ${s.ownBest})` : ""}` : "";
     if (s.bar && s.length < s.bar && !hist && !mine) continue;
-    out.push({ team: s.team, player: s.name, kind: "streak", ...(second ? { siteOnly: true, listOnly: true, ...(s.barDay ? { firstSeen: s.barDay } : {}) } : {}), text: `${head}${every}${hist}${mine}`, sr: { k: s.key, n: s.length, since: s.since || null, last: s.last || null, base: `${head}${every}` }, ...(old ? { was: `${old}${hist}${mine}` } : hist || mine ? { was: `${head}${every}` } : {}), score: (s.bar ? barScore(s.length, s.bar) * (s.length >= s.bar && s.ownBest != null && !runStands(s, longest[s.key]) ? STANDS.none : 1) : streakScore(s.length * w)) + up });
+    out.push({ team: s.team, player: s.name, kind: "streak", ...(second ? { siteOnly: true, listOnly: true, ...(s.barDay ? { firstSeen: s.barDay } : {}) } : {}), ...(seasonStands(s) ? { rare: true } : {}), text: `${head}${every}${hist}${mine}`, sr: { k: s.key, n: s.length, since: s.since || null, last: s.last || null, base: `${head}${every}` }, ...(old ? { was: `${old}${hist}${mine}` } : hist || mine ? { was: `${head}${every}` } : {}), score: (s.bar ? barScore(s.length, s.bar) * (s.length >= s.bar && s.ownBest != null && !runStands(s, longest[s.key]) ? STANDS.none : 1) : streakScore(s.length * w)) + up });
   }
   return out;
 }

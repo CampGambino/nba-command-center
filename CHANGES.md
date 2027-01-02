@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.173 (2027-01-02): a run that stands against the league this season carries the rare flag
+
+- **What:** a streak line whose run stands against the league this season (its part this season past the bar, no more than three players in the league at that length: `seasonStands`, 0.370.171) now carries `rare: true`, so the rank's "rare" part adds its 0.3 (`src/anticipate/tonight.js` `streakLines`). Three lines on the 1/2 slate: the two 20+ runs and Karl-Anthony Towns's 36 straight double-doubles (he is the only player at that length this season).
+- **Why:** the user, 1/2/27, 10:10 AM, of Dončić's and Gilgeous-Alexander's 20+ runs at 68th and 73rd after 0.370.172 (they had been 6th and 7th, "too high"): "60s and 70s are too low". "One of no more than three players in the league this season" is what the rare part is for; the line's age stays an old story's, as every other standing run's.
+- **Measured (rule 4), the 1/2 slate, built the same minute on 0.370.172 and on this (no headlines in either):** Gilgeous-Alexander's line 54th to 34th, Dončić's 70th to 41st, Towns's double-doubles 3rd to 3rd (8.34 to 8.64); the lines that were 49th and 50th are 51st and 52nd; no other line's rank changed; NBA Live's pre-game cards the same. On a day a run has moved, the ledger's +0.25 puts each about ten places higher.
+- **Test:** the second-run test now also holds the flag (on the 20+ run, not on his 10+ run or Lillard's) and its 0.3. Suite without the notes PDFs 2,076 passed, 0 failed.
+- **Unproven / not done:** whether the 30s and 40s is where he wants them; the number is the rare part's own (0.3), not a new one.
+
 ## 0.370.172 (2027-01-02): a second run dates from the day it reached its bar, not from the day it was first said
 
 - **What:** the two lines 0.370.171 added ("Luka Dončić: 20+ points in 27 straight games, every game this season", "Shai Gilgeous-Alexander: 20+ points in 30 straight games") were "new today" (+0.35) because the rule that says them was new, while every other standing run on the page is marked down as an old story (−1). Such a line now carries the day the run's part this season reached its bar (`src/situations/trends.js` `barDay`; on the streak as `barDay`; `src/anticipate/tonight.js` sets it as the line's `firstSeen`): 12/6 for Dončić's, 12/10 for Gilgeous-Alexander's. Their scores are unchanged (4.91 and 5.02).
