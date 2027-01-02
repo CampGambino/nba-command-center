@@ -77,23 +77,23 @@
   },
   "KXNBASTOCKPROT": {
    "title": "NBA Player Steals + Blocks Protected",
-   "events": 7,
-   "markets": 46
+   "events": 9,
+   "markets": 59
   },
   "KXNBASTOCK": {
    "title": "NBA Player Steals + Blocks",
-   "events": 7,
-   "markets": 46
+   "events": 9,
+   "markets": 59
   },
   "KXNBASTLPROT": {
    "title": "NBA Player Steals Protected",
    "events": 10,
-   "markets": 213
+   "markets": 217
   },
   "KXNBASTL": {
    "title": "NBA Player Steals",
    "events": 10,
-   "markets": 213
+   "markets": 217
   },
   "KXNBASTATLEADER": {
    "title": "NBA Regular Season League Leader",
@@ -208,7 +208,7 @@
   "KXNBAREBPROT": {
    "title": "NBA Player Rebounds Protected",
    "events": 10,
-   "markets": 476
+   "markets": 477
   },
   "KXNBAREB": {
    "title": "NBA Player Rebounds",
@@ -223,7 +223,7 @@
   "KXNBAPTSPROT": {
    "title": "NBA Player Points Protected",
    "events": 10,
-   "markets": 418
+   "markets": 421
   },
   "KXNBAPTSLEADER": {
    "title": "NBA Game Points Leader",
@@ -238,7 +238,7 @@
   "KXNBAPTS": {
    "title": "NBA Player Points",
    "events": 10,
-   "markets": 418
+   "markets": 420
   },
   "KXNBAPRAPROT": {
    "title": "Pts + Reb + Ast Protected",
@@ -442,13 +442,13 @@
   },
   "KXNBAESCALATORPTS": {
    "title": "NBA Player Points Escalator",
-   "events": 7,
-   "markets": 28
+   "events": 9,
+   "markets": 34
   },
   "KXNBAESCALATOR3PT": {
    "title": "NBA Player Threes Escalator",
-   "events": 7,
-   "markets": 22
+   "events": 9,
+   "markets": 28
   },
   "KXNBAEFINMVP": {
    "title": "NBA Eastern Conference Finals MVP",
@@ -503,12 +503,12 @@
   "KXNBABLKPROT": {
    "title": "NBA Player Blocks Protected",
    "events": 10,
-   "markets": 61
+   "markets": 67
   },
   "KXNBABLK": {
    "title": "NBA Player Blocks",
    "events": 10,
-   "markets": 61
+   "markets": 67
   },
   "KXNBAAWARDFIN": {
    "title": "NBA Award Finalists",
@@ -687,8 +687,8 @@
   },
   "KXNBA1HTOTAL": {
    "title": "NBA 1st Half Total",
-   "events": 9,
-   "markets": 171
+   "events": 10,
+   "markets": 190
   },
   "KXNBA1HTEAMTOTAL": {
    "title": "NBA 1st Half Team Total",
@@ -731,21 +731,21 @@
   "KXNBAROY-27": "Darius Acuff Jr. 45%",
   "KXNBARECORD-27BEST": "San Antonio 60%",
   "KXNBARECORD-27WORST": "Sacramento 59%",
-  "KXNBAPACIFIC-26": "Los Angeles L 87%",
   "KXNBANORTHWEST-26": "Minnesota 44%",
-  "KXNBAMVP-27": "Victor Wembanyama 70%",
+  "KXNBAPACIFIC-26": "Los Angeles L 87%",
+  "KXNBAMVP-27": "Victor Wembanyama 69%",
   "KXNBAMIMP-27": "Davion Mitchell 21%",
-  "KXNBAFINMVP-27": "Victor Wembanyama 28%",
   "KXNBAEXEC-27": "Zach Kleiman 33%",
+  "KXNBAFINMVP-27": "Victor Wembanyama 28%",
   "KXNBAEAST1SEED-26": "Boston 74%",
   "KXNBAEAST-27": "Boston 31%",
-  "KXNBAEFINMVP-27": "Tyrese Haliburton 6%",
   "KXNBADPOY-27": "Victor Wembanyama 83%",
-  "KXNBACONF-27": "Western Conference 61%",
-  "KXNBACLUTCH-27": "Luka Dončić 25%",
+  "KXNBAEFINMVP-27": "Tyrese Haliburton 6%",
+  "KXNBACLUTCH-27": "Luka Dončić 26%",
   "KXNBACENTRAL-26": "Detroit 82%",
-  "KXNBACOY-27": "Dusty May 23%",
   "KXNBAATLANTIC-26": "Boston 84%",
+  "KXNBACOY-27": "Dusty May 24%",
+  "KXNBACONF-27": "Western Conference 61%",
   "KXNBA-27": "San Antonio 28%"
  }
 }
