@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.168 (2027-01-02): bridge v127: a games-played run ends on the card when he is ruled out, not at the final
+
+- **What:** `docs/bridge/cc-bridge.js` v127, `playRunsPre` and `playRunOutCard`: when the man with a games-played run on the list is listed Out on the injury report the bridge already reads (`listedOut`), the STREAK ENDS card is sent as soon as that is known, before the game or on any read after ("Julian Champagnie (SAS) — out tonight: his run of 221 straight games played ends (the 2nd-longest active run in the NBA)"), on the card's usual key, so nothing more is sent at the final. If he comes off the report or plays, the card comes down. A man who is not on the report and does not play still gets the card at the final. The site's own pre-game line for the same thing ("… is out tonight: his N straight games played … end") is no longer sent as a second pre-game card.
+- **Why:** the user, 1/1/27, 7:37 PM, of that card sent at the final of SA @ WSH: "if he was on the injury report as out, why is this coming after the end of the game. there was no way for him to play if he is inactive". He had been listed Out (rest) since the 1:08 PM build. Shown the plan: "go".
+- **Test:** 1 new: listed out, the card is up before the game with the same words through the game and the final; a man listed out who plays has none. The contract test now counts the games-played key's two places. Suite without the notes PDFs 2,061 passed, 0 failed.
+- **Unproven / not done:** not seen on a real night. A player scratched without being on the report (an inactive list, a coach's decision) is still known only at the final: the bridge has no inactive list. The site's line did not reach that game's card on 1/1 (the card's caps); that is not changed here.
+
 ## 0.370.167 (2027-01-01): bridge v126: a count-check card already on screen comes down
 
 - **What:** `docs/bridge/cc-bridge.js` v126: when a COUNT CHECK card is up and v125's rule no longer allows it (the milestone is out of reach tonight, the NBA Guide agrees with ESPN, or the counts no longer differ), the card is taken down and forgotten, so a refresh does not bring it back. It can come back if the rule allows it again.

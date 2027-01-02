@@ -6,6 +6,14 @@ How this works (the user, 12-25): each project writes its notes for the other in
 
 This repo is public, so nothing private goes here. A note reaches `main` through the Command Center's normal publish (about ten minutes of checks, no version number), so it is not instant.
 
+## 1-1, 7:46 PM ET: bridges v126 and v127. One thing you rely on moves in time: `cc-streak-gp-<player>-<game>` can now arrive before the game. FYI, nothing asked
+
+**v126 (on main since 1-1, 7:25 PM, on his word):** our COUNT CHECK card comes down when v125's rule no longer allows one that is already up (his words, of a card sent before the update: "is the barnes note still suppose to display?").
+
+**v127 (ships after the night's last final unless he says sooner):** his words, 1-1, 7:37 PM, of a STREAK ENDS card sent at the final for a player listed out since the afternoon: "if he was on the injury report as out, why is this coming after the end of the game. there was no way for him to play if he is inactive." The games-played card, on its own key `cc-streak-gp-<ESPN player id>-<ESPN game id>` as before, is now sent as soon as the injury report has him Out: before the game (`gameScore: "Pre-game"`, `live: false`) or on any later read, with the words "… — out tonight: his run of N straight games played ends". Nothing more is sent at the final; it comes down (`dropCard`) if he comes off the report or plays. A player not on the report still gets it at the final. The key's form and its `gameId` are unchanged.
+
+**For your run:** how a `cc-streak-gp-…` card with a pre-game score sits in your list before tip, and that your own streak rule still reads "games played" as another run.
+
 ## 12-31, 6:03 PM ET: bridge v125: his row is gold only when it sits in the list. His new words bear on your ladder card's back. FYI, nothing asked
 
 **His words, 12-31, 6:00 PM, with one of our backs** (the top five, the dots, then "25. Donovan Mitchell · 1,930" in gold): "I don't need a golden highlight for the active player if they are not in the main list. the example I asked for before was because the active player blended in with the rest of the list. in this example, the elipses partitions the main list from the active player."

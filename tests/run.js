@@ -3852,7 +3852,7 @@ await bridgeChecks(ok, root);
       const word = /three|20\+ points|30\+ points|double-double|triple-double/;
       ok(/`cc-streak-<ESPN player id>-<ESPN game id>`, with `gameId` on the card/.test(nl) && /`cc-streak-gp-<ESPN player id>-<ESPN game id>`/.test(nl) && /`state\.feat\.streaks\[\]`/.test(nl) && /"three", "20\+ points", "30\+ points",\s+"double-double" and "triple-double"/.test(nl)
         && /var l = boxLine\(p\), k = "cc-streak-" \+ s\.id \+ "-" \+ game\.id, n1 = s\.n \+ 1;/.test(bj) && /var k = "cc-streak-gp-" \+ s\.id \+ "-" \+ game\.id, n1 = s\.n \+ 1;/.test(bj)
-        && (bj.match(/"cc-streak-" \+/g) || []).length === 1 && (bj.match(/"cc-streak-gp-" \+/g) || []).length === 1 && !/if \(ownSays\(p\.name, s\.tests\)\)/.test(bj)
+        && (bj.match(/"cc-streak-" \+/g) || []).length === 1 && (bj.match(/"cc-streak-gp-" \+ s\.id \+ "-" \+ game\.id/g) || []).length === 2 && (bj.match(/"cc-streak-gp-" \+/g) || []).length === 2 /* v127: the same key, built before the game too (playRunsPre) */ && !/if \(ownSays\(p\.name, s\.tests\)\)/.test(bj)
         && /state\.feat = d && d\.v === 1 && d\.boards \? d : null;/.test(bj)
         && lists.length >= 1 && lists.every((S) => word.test(S.label)) && st.filter((x) => x.source === "list").every((x) => word.test(x.label)) && st.filter((x) => x.source === "gp").every((x) => x.label === "a game played" && !word.test(x.label))
         && st.every((x) => x.id != null && ["list", "box", "gp", "notes"].includes(x.source) && Array.isArray(x.tests) && x.tests.length > 0 && x.tests.every((t) => ["dd", "td", "play", "start"].includes(t) || (t && typeof t.k === "string" && Number.isFinite(t.min)))),
@@ -4041,7 +4041,7 @@ await bridgeChecks(ok, root);
       "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
       JSON.stringify(res));
     // the running version, moved with each bridge release (v80: 0.303.0)
-    ok(/var VERSION = 126;/.test(br) && /\{"version": 126\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+    ok(/var VERSION = 127;/.test(br) && /\{"version": 127\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
       && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
       "bridge v68: every data download keeps the copy read before when it fails (14 files), and no rotation card is made or ended for a game with no play list");
   }

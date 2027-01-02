@@ -1814,6 +1814,20 @@ export async function bridgeChecks(ok, root, deps = {}) {
       "bridge v33: at the final, a run whose man is in his team's box without playing ends", JSON.stringify(gf));
     const gs = pick(await go(ir({ status: "final", period: 4, clock: "0:00", plays: [{ badge: "sub", qtr: 4, playerId: "i4", playerOutId: "h9", desc: "Iron Four enters the game" }] })), "cc-streak-");
     ok(!gs["gp-i4-iz1"] && !gs["i4-iz1"], "bridge v34: a few seconds on the floor (0 minutes, empty line) counts when the play-by-play shows him: no ends card", JSON.stringify(gs));
+    {
+      // v127 (the user, 1/1/27, of Julian Champagnie's STREAK ENDS card at the final of a game he was listed out of since 1 PM:
+      // "if he was on the injury report as out, why is this coming after the end of the game")
+      injData = { date: "2026-11-09", players: [{ team: "AAA", name: "Iron Four", status: "Out", reason: "Rest" }, { team: "AAA", name: "Iron Two", status: "Out", reason: "Rest" }] };
+      const words = "Iron Four (AAA) — out tonight: his run of 150 straight games played ends (the 3rd-longest active run in the NBA)";
+      const pre = pick(await go(ir({ status: "scheduled", period: 0, clock: "" })), "cc-streak-");
+      const live = pick(await go(ir()), "cc-streak-");                 // Iron Two is listed out and is playing (3 minutes): no card for him
+      const fin = pick(await go(ir({ status: "final", period: 4, clock: "0:00" })), "cc-streak-");
+      injData = null;
+      ok(pre["gp-i4-iz1"]?.text === words && pre["gp-i4-iz1"].icon === "🧊 STREAK ENDS" && pre["gp-i2-iz1"]?.text === "Iron Two (AAA) — out tonight: his run of 111 straight games played ends (the 3rd-longest active run in the NBA)"
+        && live["gp-i4-iz1"]?.text === words && !live["gp-i2-iz1"] && fin["gp-i4-iz1"]?.text === words && !fin["gp-i2-iz1"] && !fin["gp-i3-iz1"],
+        "bridge v127: a games-played run whose man is listed out gets its STREAK ENDS card before the game, keeps the same words through the game and the final, and a man listed out who plays has none",
+        JSON.stringify({ pre, live: Object.fromEntries(Object.entries(live).map(([k, c]) => [k, c.text])), fin: Object.fromEntries(Object.entries(fin).map(([k, c]) => [k, c.text])) }));
+    }
     featData = null;
   }
   {
@@ -2135,7 +2149,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 126,
+        && r.ctx.CC_BRIDGE.version === 127,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }

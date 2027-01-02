@@ -289,7 +289,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 126;
+  var VERSION = 127;
   // v124 (the user, 12/30, of a card's back with his row in bold among ten names: "I need a differentiator for the player for
   // whom the card is about. otherwise, they blend into all the other names and its not obvious"; shown gold with a bar and a
   // tinted band: "the image suggested changes are good"): one style for his row on every back.
@@ -1570,7 +1570,8 @@ function teamStake(t, g) {
     // v114 (the user's rule, in NBA Live's note of 12/23, point 4: no "N to go" on a card, in any wording; "Trae Young: 5 points
     // from 13,000 career points", 12/22): the site words these cards (tonight.json `cards`, src/anticipate/cardtext.js: where he
     // stands and the mark; one card a chase). A file from before 0.370.94 has only `lines`, read as before.
-    (Array.isArray(g.cards) ? g.cards : g.lines || []).filter(function (l) { return !l.bg && !l.siteOnly && (l.kind !== "foul" || !state.flow); }).slice(0, prePerGame(T.games.length)).forEach(function (l, n) {
+    // v127: the site's "… is out tonight: his N straight games played … end" line is the STREAK ENDS card now (playRunsPre), not a second card here
+    (Array.isArray(g.cards) ? g.cards : g.lines || []).filter(function (l) { return !l.bg && !l.siteOnly && (l.kind !== "foul" || !state.flow) && !/ is out tonight: his [\d,]+ straight games played\b/.test(l.text || ""); }).slice(0, prePerGame(T.games.length)).forEach(function (l, n) {
       fire("cc-pre-" + T.today + "-" + sides.away + "-" + sides.home + "-" + n, {
         type: "milestone", icon: ICON[l.kind] || "📌 STORYLINE", text: l.text,
         // v39 (the user, 11/27): no "tonight's storyline (pre-game)" here: the card's own header says PRE-GAME and these cards are only tonight's
@@ -1652,7 +1653,7 @@ function teamStake(t, g) {
         if (!filesAhead && (game.status === "live" || game.status === "final")) flowBoth(game, boxView(game), sides, box, tag, scr);
         return;
       }
-      if (game.status !== "live" && game.status !== "final") { if (state.pregameCleared) return; try { foulWatch(game, sides, tag); } catch (e) { state.flowCheckError = String(e && e.message || e); } return pregame(game, sides, tag); }
+      if (game.status !== "live" && game.status !== "final") { if (state.pregameCleared) return; try { foulWatch(game, sides, tag); } catch (e) { state.flowCheckError = String(e && e.message || e); } try { playRunsPre(game, sides, tag); } catch (e) { state.streakCheckError = String(e && e.message || e); } return pregame(game, sides, tag); }
       // v72 (NBA Live 2026.12.07.1, its session's proposal of 12/7): NBA Live's score and clock come from ESPN's scoreboard
       // and its box score and plays from a separate summary answer, read in turns when more than six games are live, so
       // the box can be a read older than the clock ("Keyonte George, 18 pts on 3-9 FG" said inside the last five minutes,
@@ -2945,6 +2946,28 @@ function teamStake(t, g) {
     var k = nameKey(name);
     return I.players.some(function (r) { return r && r.status === "Out" && r.team === team && nameKey(r.name) === k; });
   }
+  // v127 (the user, 1/1/27, of "Julian Champagnie (SAS) — his run of 221 straight games played ends" sent at the final of a
+  // game he had been listed out of since 1 PM: "if he was on the injury report as out, why is this coming after the end of the
+  // game. there was no way for him to play if he is inactive"; shown the plan: "go"). A games-played run whose man is listed
+  // Out gets its STREAK ENDS card as soon as that is known, before the game (playRunsPre) or on any later read (playRun),
+  // on the card's usual key, so nothing more is sent at the final. If he comes off the report, or plays, the card comes down.
+  // A man who is not on the report and does not play still gets the card at the final, as before.
+  function playRunOutCard(s, team, game, tag, scr) {
+    var pl = 1 + (Array.isArray(s.list) ? s.list : []).filter(function (x) { return x.n > s.n; }).length;
+    return { type: "streak", icon: "🧊 STREAK ENDS", text: s.name + " (" + team + ") — out tonight: his run of " + Number(s.n).toLocaleString() + " straight games played ends"
+      + (pl <= 3 ? " (" + (pl === 1 ? "the longest" : "the " + (pl === 2 ? "2nd" : "3rd") + "-longest") + " active run in the NBA)" : ""),
+      sub: "Command Center", live: false, gameId: game.id, gameTag: tag, gameScore: scr };
+  }
+  function playRunsPre(game, sides, tag) {
+    var D = state.feat;
+    if (!D || uncounted(game, sides)) return;
+    (D.streaks || []).forEach(function (s) {
+      if ((s.team !== sides.away && s.team !== sides.home) || !s.tests || s.tests.length !== 1 || s.tests[0] !== "play") return;
+      var k = "cc-streak-gp-" + s.id + "-" + game.id;
+      if (listedOut(s.team, s.name)) fire(k, playRunOutCard(s, s.team, game, tag, "Pre-game"));
+      else if (state.keys[k]) dropCard(k);
+    });
+  }
   function teamMarkChecks(game, sides, box, tag, scr) {
     if (uncounted(game, sides)) return;                                 // v82: the Cup Championship counts in no season, career or franchise number
     var M = state.teamMarks;
@@ -3638,12 +3661,13 @@ function teamStake(t, g) {
       if (on) {
         // v34 (the user, 11/23): no card for moving up the active list: everyone on it adds one game at a time, so a
         // "pass" only says the man ahead hasn't played yet. A card on every 50th game only.
-        if (n1 % 50 !== 0) return;
+        if (n1 % 50 !== 0) { if (state.keys[k]) dropCard(k); return; }   // v127: listed out and playing after all: the card comes down
         var pl = place(n1);
         fire(k, { type: "streak", icon: "🔥 STREAK EXTENDED", text: (p && p.name || s.name) + " (" + team + ") — " + n1 + " straight games played, " + (pl === 1 ? "the longest active run in the NBA" : "the " + R.featOrd(pl) + "-longest active run"),
           sub: "Command Center", live: live, gameId: game.id, gameTag: tag, gameScore: scr });
         return;
       }
+      if (listedOut(team, s.name)) { fire(k, playRunOutCard(s, team, game, tag, scr)); return; }   // v127: known from the report, said as soon as it is known
       if (!fin || !(box[side] || []).length) return;      // his team's box only: a game without one says nothing
       fire(k, { type: "streak", icon: "🧊 STREAK ENDS", text: s.name + " (" + team + ") — his run of " + s.n + " straight games played ends" + (place(s.n) <= 3 ? " (" + (place(s.n) === 1 ? "the longest" : "the " + R.featOrd(place(s.n)) + "-longest") + " active run in the NBA)" : ""),
         sub: "Command Center", live: false, gameId: game.id, gameTag: tag, gameScore: scr });
