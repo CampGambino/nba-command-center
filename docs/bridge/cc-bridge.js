@@ -289,7 +289,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 125;
+  var VERSION = 126;
   // v124 (the user, 12/30, of a card's back with his row in bold among ten names: "I need a differentiator for the player for
   // whom the card is about. otherwise, they blend into all the other names and its not obvious"; shown gold with a bar and a
   // tinted band: "the image suggested changes are good"): one style for his row on every back.
@@ -1681,9 +1681,14 @@ function teamStake(t, g) {
           // the NBA Guide's total plus this season's games agrees with ESPN (`guideBacks`): two sources beat one, and NBA
           // Live's ladder already uses ESPN's. (3) One line: the mark and the two counts.
           var countNear = (i.pTonight || 0) >= COUNT_REACH || (i.need > 0 && v * 2 >= i.need);
-          if (i.tracking === "disagrees" && game.status === "live" && p && (p.min || 0) >= 1 && countNear && i.guideBacks !== "espn") {
+          // v126 (the user, 1/1/27, 7:19 PM, with v125 loaded and Barnes's card of 6:17 PM still in the list: "is the barnes note
+          // still suppose to display?"): a count-check card already up comes down when the rule no longer allows it (the
+          // Guide's vote or the chance arrived after it was sent, a count was corrected, or it was sent by an older bridge).
+          var countKey = "cc-count-" + i.espnId + "-" + i.stat + "-" + i.target, countOk = i.tracking === "disagrees" && countNear && i.guideBacks !== "espn";
+          if (!countOk && (state.keys[countKey] || (typeof ALERT_STORIES !== "undefined" && ALERT_STORIES && ALERT_STORIES.get(countKey)))) dropCard(countKey);
+          if (countOk && game.status === "live" && p && (p.min || 0) >= 1) {
             var lab = i.label || i.stat, notesN = Number(i.current).toLocaleString();
-            fire("cc-count-" + i.espnId + "-" + i.stat + "-" + i.target, {
+            fire(countKey, {
               type: "streak", icon: "🧮 COUNT CHECK",
               text: i.player + " (" + i.team + ") — " + (i.target != null ? Number(i.target).toLocaleString() + " " + lab + ": the notes have " + notesN : "the notes have " + notesN + " " + lab)
                 + (i.espnSays != null ? ", ESPN " + Number(i.espnSays).toLocaleString() : "; ESPN's total differs"),

@@ -207,6 +207,18 @@ export async function bridgeChecks(ok, root, deps = {}) {
       "bridge v125: a count-check card is one line with both counts, and is sent only for a milestone in reach tonight (a 5% chance, or half of what he needs already in hand) and not when the NBA Guide agrees with ESPN",
       JSON.stringify({ six: cc("6") && [cc("6").text, cc("6").sub], far: !!cc("61"), guide: !!cc("62"), half: !!cc("63") }));
   }
+  {
+    // v126 (the user, 1/1/27, 7:19 PM, with v125 loaded and Barnes's card of 6:17 PM still in the list: "is the barnes note still suppose to display?")
+    const row = pl("63"), g = { id: "gcount", status: "live", away: { tricode: "LAL", score: 50 }, home: { tricode: "ATL", score: 48 }, boxscore: { away: [row], home: [] } };
+    const t6 = run({ games: [g] }); await flush(); t6.ctx.runAlertChecks(); await flush();
+    const key = [...t6.cards.keys()].find((k) => k.startsWith("cc-count-63-")), up = !!key;
+    row.pts = 5;                                   // a correction: he no longer has half of the 20 he needs, and the chance is 0
+    t6.ctx.runAlertChecks(); await flush(); t6.ctx.runAlertChecks(); await flush();
+    const down = !t6.cards.has(key);
+    row.pts = 12; t6.ctx.runAlertChecks(); await flush(); t6.ctx.runAlertChecks(); await flush();
+    const back = [...t6.cards.keys()].some((k) => k.startsWith("cc-count-63-"));
+    ok(up && down && back, "bridge v126: a count-check card already up comes down when the rule no longer allows it, and can come back when it does", JSON.stringify({ up, down, back, keys: [...t6.cards.keys()].filter((k) => k.includes("count")) }));
+  }
   ok(!has("cc-7-") && !has("cc-8-"), "bridge: a player who hasn't played, and ESPN-only items: no card");
   ok(has("cc-20-") && !has("cc-21-"), "bridge: a final game shows only what fell in it");
   ok(/SA @ PHX/.test(t.cards.get(keys.find((k) => k.includes("cc-20-"))).gameTag) && /Command Center/.test(t.cards.get(keys.find((k) => k.includes("cc-1-"))).sub), "bridge: cards carry the game and say they come from the Command Center");
@@ -2123,7 +2135,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 125,
+        && r.ctx.CC_BRIDGE.version === 126,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }

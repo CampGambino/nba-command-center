@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.167 (2027-01-01): bridge v126: a count-check card already on screen comes down
+
+- **What:** `docs/bridge/cc-bridge.js` v126: when a COUNT CHECK card is up and v125's rule no longer allows it (the milestone is out of reach tonight, the NBA Guide agrees with ESPN, or the counts no longer differ), the card is taken down and forgotten, so a refresh does not bring it back. It can come back if the rule allows it again.
+- **Why:** the user, 1/1/27, 7:19 PM, with v125 loaded and the Barnes card sent at 6:17 PM by v124 still in the list: "is the barnes note still suppose to display?". No: v125 stopped sending it, but nothing took back a card already sent, and a card is kept through a refresh. Published during games on his word of 7:22 PM ("i already did", of his "can you publish the latest changes now?").
+- **Test:** 1 new: a card sent when he had half of what he needed comes down when a correction takes that away, and returns when it is restored. Suite without the notes PDFs 2,060 passed, 0 failed.
+- **Unproven / not done:** not seen on his screen: after a refresh that loads v126, the Barnes card should be gone within one read. Other card families sent under an older rule are not swept this way.
+
 ## 0.370.166 (2027-01-01): bridge v125: his row is gold only when it sits in the list; the count-check card only when it matters
 
 - **What:** `docs/bridge/cc-bridge.js` v125, two changes. (1) `ME_APART` beside v124's `ME_ROW`: on a card's back his row keeps the gold style when it is one of the list's rows or comes straight under them, and is bold only (as before v124) when the dots set it apart (`boardBack`, `seasonBack`; the other eight places are unchanged). (2) COUNT CHECK (`cc-count-…`): sent only for a milestone in reach tonight (the site's chance is `COUNT_REACH` 5% or more, or he already has half of what he needs), never when the NBA Guide's total plus this season's games agrees with ESPN, and in one line with both counts ("Count Guy (LAL) — 15,000 points: the notes have 14,950, ESPN 14,946"; small print "Command Center · NBA Live's ladder uses ESPN's total"). `src/anticipate/watch.js` and `src/site/build.js` pass two new fields on an item whose counts differ, `espnSays` and `guideBacks`.
