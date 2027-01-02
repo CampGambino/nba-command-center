@@ -2780,3 +2780,48 @@
 {"d":"2026-12-31","team":"ORL","player":"Wendell Carter Jr.","what":"record (records): 2241 defensive rebounds","need":9,"got":4,"p":0.068,"hit":false,"stat":"dreb","pPlay":0.97,"played":true,"from":"records"}
 {"d":"2026-12-31","team":"MIL","player":"AJ Green","what":"2000 points","need":24,"got":9,"p":0.05,"hit":false,"stat":"pts","pPlay":0.97,"played":true}
 {"d":"2026-12-31","team":"MIA","player":"Giannis Antetokounmpo","what":"record (records): pass Dwight Howard in free throws","need":13,"got":10,"p":0.05,"hit":false,"stat":"ftm","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2027-01-01","team":"WAS","player":"Anthony Davis","what":"record (records): pass Antawn Jamison in points","need":4,"got":0,"p":0.974,"hit":false,"stat":"pts","pPlay":0.97,"played":false,"from":"records"}
+{"d":"2027-01-01","team":"ORL","player":"Nikola Vučević","what":"record (records): 622 games","need":1,"got":1,"p":0.973,"hit":true,"stat":"gp","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2027-01-01","team":"ORL","player":"Nikola Vucevic","what":"pass Howard","need":1,"got":1,"p":0.969,"hit":true,"stat":"gp","pPlay":0.97,"played":true}
+{"d":"2027-01-01","team":"PHI","player":"Tyrese Maxey","what":"9000 points","need":1,"got":28,"p":0.969,"hit":true,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2027-01-01","team":"WAS","player":"Anthony Davis","what":"record (records): pass Tom Chambers in points","need":11,"got":0,"p":0.963,"hit":false,"stat":"pts","pPlay":0.97,"played":false,"from":"records"}
+{"d":"2027-01-01","team":"TOR","player":"Collin Murray-Boyles","what":"800 points","need":1,"got":28,"p":0.961,"hit":true,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2027-01-01","team":"SAS","player":"Harrison Barnes","what":"1100 games","need":1,"got":1,"p":0.945,"hit":true,"stat":"gp","pPlay":0.95,"played":true}
+{"d":"2027-01-01","team":"UTA","player":"Jaren Jackson Jr.","what":"800 3-pointers","need":1,"got":0,"p":0.772,"hit":false,"stat":"fg3m","pPlay":0.97,"played":true}
+{"d":"2027-01-01","team":"WAS","player":"Anthony Davis","what":"4600 free throws","need":2,"got":0,"p":0.744,"hit":false,"stat":"ftm","pPlay":0.97,"played":false}
+{"d":"2027-01-01","team":"PHI","player":"LeBron James","what":"pass Gary Payton","need":1,"got":0,"p":0.734,"hit":false,"stat":"stl","pPlay":0.97,"played":true}
+{"d":"2027-01-01","team":"ORL","player":"Wendell Carter Jr.","what":"record (records): 2241 defensive rebounds","need":5,"got":4,"p":0.705,"hit":false,"stat":"dreb","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2027-01-01","team":"WAS","player":"Tre Johnson","what":"1000 points","need":6,"got":21,"p":0.682,"hit":true,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2027-01-01","team":"PHI","player":"LeBron James","what":"record (records): pass Gary Payton in steals","need":1,"got":0,"p":0.635,"hit":false,"stat":"stl","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2027-01-01","team":"SAS","player":"Dylan Harper","what":"300 defensive rebounds","need":3,"got":8,"p":0.596,"hit":true,"stat":"dreb","pPlay":0.97,"played":true}
+{"d":"2027-01-01","team":"SAS","player":"Victor Wembanyama","what":"750 blocks","need":3,"got":2,"p":0.579,"hit":false,"stat":"blk","pPlay":0.97,"played":true}
+{"d":"2027-01-01","team":"DET","player":"Daniss Jenkins","what":"200 free throws","need":1,"got":0,"p":0.575,"hit":false,"stat":"ftm","pPlay":0.97,"played":true}
+{"d":"2027-01-01","team":"TOR","player":"Jamal Shead","what":"200 free throws","need":1,"got":2,"p":0.532,"hit":true,"stat":"ftm","pPlay":0.97,"played":true}
+{"d":"2027-01-01","team":"WAS","player":"AJ Dybantsa","what":"100 assists","need":4,"got":4,"p":0.483,"hit":true,"stat":"ast","pPlay":0.97,"played":true}
+{"d":"2027-01-01","team":"ORL","player":"Jevon Carter","what":"300 steals","need":1,"got":0,"p":0.443,"hit":false,"stat":"stl","pPlay":0.95,"played":true}
+{"d":"2027-01-01","team":"HOU","player":"Reed Sheppard","what":"200 steals","need":2,"got":0,"p":0.424,"hit":false,"stat":"stl","pPlay":0.97,"played":true}
+{"d":"2027-01-01","team":"DET","player":"Javonte Green","what":"250 3-pointers","need":2,"got":1,"p":0.416,"hit":false,"stat":"fg3m","pPlay":0.97,"played":true}
+{"d":"2027-01-01","team":"SAS","player":"Victor Wembanyama","what":"250 steals","need":2,"got":2,"p":0.377,"hit":true,"stat":"stl","pPlay":0.97,"played":true}
+{"d":"2027-01-01","team":"UTA","player":"Keyonte George","what":"record (records): 531 3-pointers","need":3,"got":3,"p":0.377,"hit":true,"stat":"fg3m","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2027-01-01","team":"MIL","player":"Tyler Herro","what":"3000 field goals","need":8,"got":13,"p":0.358,"hit":true,"stat":"fgm","pPlay":0.97,"played":true}
+{"d":"2027-01-01","team":"BOS","player":"Derrick White","what":"8100 points","need":15,"got":28,"p":0.348,"hit":true,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2027-01-01","team":"WAS","player":"Tre Johnson","what":"100 free throws","need":1,"got":1,"p":0.334,"hit":true,"stat":"ftm","pPlay":0.97,"played":true}
+{"d":"2027-01-01","team":"BOS","player":"Mike Conley","what":"record (records): pass Buck Williams in points","need":1,"got":0,"p":0.307,"hit":false,"stat":"pts","pPlay":0.4,"played":false,"from":"records"}
+{"d":"2027-01-01","team":"TOR","player":"Jamison Battle","what":"900 points","need":11,"got":9,"p":0.302,"hit":false,"stat":"pts","pPlay":0.95,"played":true}
+{"d":"2027-01-01","team":"DAL","player":"Max Christie","what":"1500 points","need":12,"got":5,"p":0.277,"hit":false,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2027-01-01","team":"WAS","player":"Deandre Ayton","what":"800 free throws","need":2,"got":0,"p":0.275,"hit":false,"stat":"ftm","pPlay":0.95,"played":true}
+{"d":"2027-01-01","team":"ORL","player":"Jalen Suggs","what":"pass Scott","need":3,"got":0,"p":0.247,"hit":false,"stat":"stl","pPlay":0.97,"played":true}
+{"d":"2027-01-01","team":"ORL","player":"Jalen Suggs","what":"record (records): 430 steals","need":3,"got":0,"p":0.232,"hit":false,"stat":"stl","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2027-01-01","team":"DET","player":"Jalen Duren","what":"record (records): 2891 rebounds","need":11,"got":7,"p":0.228,"hit":false,"stat":"reb","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2027-01-01","team":"SAS","player":"Carter Bryant","what":"500 points","need":11,"got":10,"p":0.21,"hit":false,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2027-01-01","team":"WAS","player":"Trae Young","what":"13100 points","need":20,"got":14,"p":0.21,"hit":false,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2027-01-01","team":"MIL","player":"AJ Green","what":"2000 points","need":15,"got":12,"p":0.209,"hit":false,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2027-01-01","team":"BOS","player":"Mike Conley","what":"record (records): pass Stephen Curry in assists","need":3,"got":0,"p":0.177,"hit":false,"stat":"ast","pPlay":0.4,"played":false,"from":"records"}
+{"d":"2027-01-01","team":"UTA","player":"Svi Mykhailiuk","what":"600 3-pointers","need":5,"got":4,"p":0.17,"hit":false,"stat":"fg3m","pPlay":0.97,"played":true}
+{"d":"2027-01-01","team":"DET","player":"Duncan Robinson","what":"1000 assists","need":4,"got":3,"p":0.163,"hit":false,"stat":"ast","pPlay":0.97,"played":true}
+{"d":"2027-01-01","team":"UTA","player":"Jaren Jackson Jr.","what":"1700 free throws","need":7,"got":6,"p":0.158,"hit":false,"stat":"ftm","pPlay":0.97,"played":true}
+{"d":"2027-01-01","team":"HOU","player":"Alperen Şengün","what":"record (records): pass Kevin Garnett and Jerry West and Richie Guerin and Norm Van Lier in triple-doubles","need":1,"got":0,"p":0.151,"hit":false,"stat":"td","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2027-01-01","team":"BOS","player":"Mike Conley","what":"record (records): pass Deron Williams in assists","need":4,"got":0,"p":0.137,"hit":false,"stat":"ast","pPlay":0.4,"played":false,"from":"records"}
+{"d":"2027-01-01","team":"PHI","player":"Caleb Love","what":"200 field goals","need":8,"got":0,"p":0.13,"hit":false,"stat":"fgm","pPlay":0.95,"played":false}
+{"d":"2027-01-01","team":"DAL","player":"Walter Clayton Jr.","what":"200 rebounds","need":4,"got":2,"p":0.086,"hit":false,"stat":"reb","pPlay":0.97,"played":true}
+{"d":"2027-01-01","team":"WAS","player":"Tre Mann","what":"200 free throws","need":2,"got":0,"p":0.082,"hit":false,"stat":"ftm","pPlay":0.95,"played":true}
