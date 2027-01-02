@@ -46,7 +46,7 @@ const { createEspn } = await import("../src/espn/client.js");
 const { collectResults, allGames, loadStore, saveStore, recordCheck, diagnoseRecord, LOG_ONLY } = await import("../src/situations/results.js");
 const { computeSituations } = await import("../src/situations/records.js");
 const { clutchPlayerTotals, clutchTeamTotals } = await import("../src/situations/clutch.js");
-const { playerGames, activeStreaks, teamStreaks, anomalies, careerHighs, careerHighsAllowed } = await import("../src/situations/trends.js");
+const { playerGames, activeStreaks, teamStreaks, anomalies, careerHighs, careerHighsAllowed, seasonBests, seasonStanding } = await import("../src/situations/trends.js");
 const { teamGames, gameLeaders, seasonLeaders, shooting, LEAD_STATS, LINES } = await import("../src/situations/leaders.js");
 
 const args = process.argv.slice(2);
@@ -1795,6 +1795,9 @@ try {
     if (hl) runCarry = seasonCarry({ logs: hl, pg: pgRuns, streaks: STREAKS, tests: STREAK_TESTS, fallback: runCarry });
   } catch (e) { warnings.push(`streak carry: the history logs could not be read (${e.message}); the carry file is used`); }
   const streaksOut = activeStreaks(pgRuns, NAMES, { carry: runCarry, bars: runCarry?.bars || null, featlive: (() => { try { return JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "featlive.json"), "utf8")); } catch { return null; } })() }).map(nowTeam);
+  // 0.370.171: this season's part of each run against every player's longest run of the kind within this season (tonight.js runStands)
+  { const SB = seasonBests(pgRuns);
+    for (const s of streaksOut) { const part = s.thisSeason ?? s.length, st = seasonStanding(SB, s.key, s.id, part); s.seasonPart = part; s.seasonAbove = st.atOrAbove; if (st.next) s.seasonNext = [NAMES[st.next[1]] || st.next[1], st.next[0]]; } }
   const teamStreaksOut = teamStreaks(rows);
   // 0.213.0: each run against every run since 1976-77 (src/records/history76.js; the tables: src/data/history76-<season>.json.gz)
   try {

@@ -98,6 +98,30 @@ export function activeStreaks(pg, names = {}, { carry = null, featlive = null, b
 }
 
 /**
+ * 0.370.171 (the user, 1/2/27, 2:22 AM, of Luka Dončić's 20+ points in 27 straight, every game of his season, beside Damian
+ * Lillard's made three in 66 straight, 19 of them this season: "is doncic's contained to this season while lillard's goes back
+ * three seasons? that's what I was getting at if it was contained to this season, then the feat has more import despite not
+ * matching the previous streaks for doncic"). Each player's longest run of each kind WITHIN this season's games (nothing
+ * carried in), for a run's standing against the league this season.
+ *   seasonBests(pg) -> { key: [[games, id]] longest first }
+ *   seasonStanding(bests, key, id, n) -> { atOrAbove: players whose best this season is n or more, him included; next: [games, id] of the best other player under n }
+ */
+export function seasonBests(pg) {
+  const out = {};
+  for (const [key, , test] of STREAKS) {
+    if (key === "start") continue;
+    const list = [];
+    for (const [id, games] of Object.entries(pg)) { let best = 0, run = 0; for (const g of games) { run = test(g) ? run + 1 : 0; if (run > best) best = run; } if (best >= 2) list.push([best, id]); }
+    out[key] = list.sort((a, b) => b[0] - a[0]);
+  }
+  return out;
+}
+export function seasonStanding(bests, key, id, n) {
+  const others = (bests?.[key] || []).filter((x) => String(x[1]) !== String(id));
+  return { atOrAbove: 1 + others.filter((x) => x[0] >= n).length, next: others.find((x) => x[0] < n) || null };
+}
+
+/**
  * Team streaks: wins, losses, home, road; their own scoring (120+, 110+, held under 110) and their
  * defence (opponents held under 110 and under 100, opponents scoring 120+). Each is the current run.
  */

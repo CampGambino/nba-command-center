@@ -11457,6 +11457,29 @@ await bridgeChecks(ok, root);
       JSON.stringify([T7.leadScore(30), sc("Karl-Anthony Towns"), sc("Luka Dončić"), sc("Double Double")]));
   }
   {
+    // 0.370.171 (the user, 1/2/27, 2:22 AM: "is doncic's contained to this season while lillard's goes back three seasons? that's what I
+    // was getting at if it was contained to this season, then the feat has more import despite not matching the previous streaks for doncic")
+    const T8 = await import("../src/anticipate/tonight.js"), TR = await import("../src/situations/trends.js");
+    const gm = (pts, fg3m = 1) => ({ pts, fg3m, reb: 3, ast: 3, stl: 0, blk: 0 });
+    const SB = TR.seasonBests({ luka: Array.from({ length: 27 }, () => gm(31)), sga: [gm(18), gm(12), ...Array.from({ length: 30 }, () => gm(33))], wemby: [...Array.from({ length: 20 }, () => gm(24)), gm(9, 0)], dame: Array.from({ length: 19 }, () => gm(19)), role: [gm(21), gm(4, 0), gm(25)] });
+    const st = (k, id, n) => TR.seasonStanding(SB, k, id, n);
+    ok(JSON.stringify(SB.pts20.slice(0, 3)) === JSON.stringify([[30, "sga"], [27, "luka"], [20, "wemby"]]) && !SB.pts20.some((x) => x[1] === "role") && st("pts20", "luka", 27).atOrAbove === 2 && JSON.stringify(st("pts20", "luka", 27).next) === JSON.stringify([20, "wemby"])
+      && st("pts20", "sga", 30).atOrAbove === 1 && st("three", "dame", 19).atOrAbove === 4 && SB.three[0][0] === 32 && !("start" in SB),
+      "a run against the league this season (0.370.171): each player's longest run of a kind within this season's games, and how many players are at a length or longer (20+ points: Gilgeous-Alexander 30, Dončić 27, then 20; a made three in 19 straight this season is behind three longer ones here)",
+      JSON.stringify([SB.pts20, SB.three, st("three", "dame", 19)]));
+    const tr = (list) => T8.tonightCandidates({ watch: { today: "2027-01-02", teams: [], games: [{ id: "1", homeTri: "AAA", awayTri: "BBB" }] }, trends: { streaks: list }, leaders: { gameKeys: ["team", "id", "stat", "run", "played"], games: [], names: {} } }).all.filter((l) => l.kind === "streak");
+    const S = (o) => ({ id: "luka", name: "Luka Dončić", team: "AAA", ofGames: 27, ...o });
+    const lines = tr([S({ key: "pts10", label: "10+ points", length: 232, bar: 83, ownBest: 211, carried: 205, thisSeason: 27, since: "2023-01-30", last: "2026-12-31", seasonPart: 27, seasonAbove: 9 }),
+      S({ key: "pts20", label: "20+ points", length: 27, bar: 21, ownBest: 36, seasonPart: 27, seasonAbove: 2 }), S({ key: "pts25", label: "25+ points", length: 12, bar: 11, ownBest: 20, seasonPart: 12, seasonAbove: 5 }),
+      S({ id: "dame", name: "Damian Lillard", key: "three", label: "Made a three", length: 66, bar: 50, ownBest: 150, carried: 47, thisSeason: 19, ofGames: 19, since: "2024-11-20", last: "2026-12-29", seasonPart: 19, seasonAbove: 6 }),
+      S({ id: "z", name: "League Long", team: "ZZZ", key: "three", label: "Made a three", length: 111, bar: 50, ownBest: 268 }), S({ id: "y", name: "League Longer", team: "ZZZ", key: "pts20", label: "20+ points", length: 30, bar: 21, ownBest: 141, seasonPart: 30, seasonAbove: 1 })]);
+    const by = (re) => lines.find((l) => re.test(l.text)), near = (x, y) => Math.abs(x - y) < 0.005;
+    ok(lines.length === 3 && by(/^Luka Dončić: 10\+ points in 232 straight games, going back to/) && by(/^Luka Dončić: 20\+ points in 27 straight games, every game this season$/) && near(by(/20\+ points in 27/).score, T8.barScore(27, 21)) && by(/20\+ points in 27/).siteOnly === true && by(/20\+ points in 27/).listOnly === true && !by(/10\+ points in 232/).listOnly && !by(/25\+ points/)
+      && near(by(/made a three in 66/).score, T8.barScore(66, 50) * 0.7) && T8.STANDS.season === 3 && T8.seasonStands({ bar: 21, seasonPart: 27, seasonAbove: 2 }) && !T8.seasonStands({ bar: 50, seasonPart: 19, seasonAbove: 2 }) && !T8.seasonStands({ bar: 21, seasonPart: 27, seasonAbove: 4 }) && !T8.seasonStands({ bar: 21, seasonPart: 27 }),
+      "a run contained to this season (0.370.171; \"Luka Dončić: 20+ points in 27 straight games, every game this season\"): when the part played this season is past the bar and no more than three players in the league have one as long this season, the run keeps its full score and is said beside his stronger run of the same family, on the ranked list only (not in its game's card, no NBA Live card); Lillard's made three in 66 straight, 19 of them this season, stays at 0.7; a second run that does not stand out is still not said",
+      JSON.stringify(lines.map((l) => [l.text, l.score])));
+  }
+  {
     // bridge v125 (the user, 12/31, of "25. Donovan Mitchell · 1,930" in gold under the top five and the dots: "I don't need a golden
     // highlight for the active player if they are not in the main list … the elipses partitions the main list from the active player")
     const B = fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8");

@@ -190,8 +190,18 @@ export function runBack(s) {
  * bar score (the number is mine). Nothing is left out; the run is further down the list. With no history read (no `ownBest`)
  * nothing is marked down.
  */
-export const STANDS = { none: 0.7 };
-export const runStands = (s, longestActive) => Boolean(s.hist) || (s.ownBest != null && s.length > s.ownBest) || (longestActive != null && s.length >= longestActive);
+export const STANDS = { none: 0.7, season: 3 };
+/**
+ * 0.370.171 (the user, 1/2/27, 2:22 AM: "is doncic's contained to this season while lillard's goes back three seasons? that's what
+ * I was getting at if it was contained to this season, then the feat has more import despite not matching the previous streaks for
+ * doncic"): a fourth thing a run can stand out against, the league THIS SEASON. The part of the run played this season
+ * (s.seasonPart) is set against every player's longest run of the kind within this season (s.seasonAbove: how many players
+ * are at that length or longer, him included; the build's seasonStanding). It stands when that part is itself past the bar and
+ * no more than STANDS.season players are there (the number is mine). Dončić's 20+ points in all 27 of his games: two players
+ * (Gilgeous-Alexander 30). Lillard's made three in 66 straight has 19 this season, and five players have a longer one.
+ */
+export const seasonStands = (s) => s.seasonAbove != null && s.seasonAbove <= STANDS.season && s.bar != null && (s.seasonPart ?? 0) >= s.bar;
+export const runStands = (s, longestActive) => Boolean(s.hist) || (s.ownBest != null && s.length > s.ownBest) || (longestActive != null && s.length >= longestActive) || seasonStands(s);
 function streakLines(trends, teams) {
   const out = [];
   const best = {};
@@ -204,7 +214,13 @@ function streakLines(trends, teams) {
     if (!best[k] || s.length * w > best[k]) best[k] = s.length * w;
   }
   for (const s of trends.streaks || []) {
-    if (FAMILY[s.key] && (STREAK_WEIGHT[s.key] ?? 1) * s.length < best[`${s.id}|${FAMILY[s.key]}`]) continue;
+    // only a player's strongest run of a family is said (10+ points over 20+ points), except a second one that stands out against
+    // the league this season (0.370.171: Dončić's 20+ points in every game of his season was not a line beside his 232 straight with 10+)
+    // Such a second line is on the ranked list only (listOnly, as a home / road cut is since 0.316.0): on 1/2/27, as a line of its
+    // game, Dončić's took the place of his record chase on the Lakers' card and a pre-game card went with it. No NBA Live card
+    // is made of it without the user's word.
+    const second = Boolean(FAMILY[s.key]) && (STREAK_WEIGHT[s.key] ?? 1) * s.length < best[`${s.id}|${FAMILY[s.key]}`];
+    if (second && !seasonStands(s)) continue;
     if (!teams.has(s.team) || s.length < 5) continue;
     const w = STREAK_WEIGHT[s.key] ?? 1;
     if (s.length * w < 6) continue; // notable enough: e.g. 10+ points needs 15 straight, 20+ points 5
@@ -225,7 +241,7 @@ function streakLines(trends, teams) {
     // of his own career once it is half the bar (s.ownBest: his longest before).
     const mine = !hist && s.bar && s.length < s.bar && s.ownBest != null && s.length > s.ownBest && s.length >= s.bar / 2 ? `; the longest run of his career${s.ownBest >= 5 ? ` (his longest before: ${s.ownBest})` : ""}` : "";
     if (s.bar && s.length < s.bar && !hist && !mine) continue;
-    out.push({ team: s.team, player: s.name, kind: "streak", text: `${head}${every}${hist}${mine}`, sr: { k: s.key, n: s.length, since: s.since || null, last: s.last || null, base: `${head}${every}` }, ...(old ? { was: `${old}${hist}${mine}` } : hist || mine ? { was: `${head}${every}` } : {}), score: (s.bar ? barScore(s.length, s.bar) * (s.length >= s.bar && s.ownBest != null && !runStands(s, longest[s.key]) ? STANDS.none : 1) : streakScore(s.length * w)) + up });
+    out.push({ team: s.team, player: s.name, kind: "streak", ...(second ? { siteOnly: true, listOnly: true } : {}), text: `${head}${every}${hist}${mine}`, sr: { k: s.key, n: s.length, since: s.since || null, last: s.last || null, base: `${head}${every}` }, ...(old ? { was: `${old}${hist}${mine}` } : hist || mine ? { was: `${head}${every}` } : {}), score: (s.bar ? barScore(s.length, s.bar) * (s.length >= s.bar && s.ownBest != null && !runStands(s, longest[s.key]) ? STANDS.none : 1) : streakScore(s.length * w)) + up });
   }
   return out;
 }
