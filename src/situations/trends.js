@@ -116,6 +116,12 @@ export function seasonBests(pg) {
   }
   return out;
 }
+/**
+ * 0.370.172: the day an active run's part this season reached its bar, so a line first said today about a run that has stood
+ * for weeks is not "new today" (the user, 1/2/27, 9:44 AM, of Dončić's and Gilgeous-Alexander's 20+ runs at 6th and 7th: "too
+ * high"). games: his games this season in date order; part: the games of the run played this season; null when under the bar.
+ */
+export const barDay = (games, part, bar) => (bar && part >= bar && games?.length >= part ? games[games.length - part + bar - 1]?.d || null : null);
 export function seasonStanding(bests, key, id, n) {
   const others = (bests?.[key] || []).filter((x) => String(x[1]) !== String(id));
   return { atOrAbove: 1 + others.filter((x) => x[0] >= n).length, next: others.find((x) => x[0] < n) || null };

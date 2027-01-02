@@ -219,6 +219,10 @@ function streakLines(trends, teams) {
     // Such a second line is on the ranked list only (listOnly, as a home / road cut is since 0.316.0): on 1/2/27, as a line of its
     // game, Dončić's took the place of his record chase on the Lakers' card and a pre-game card went with it. No NBA Live card
     // is made of it without the user's word.
+    // 0.370.172 (the user, 1/2/27, 9:44 AM: "I think Doncic 20+ and Shai 20+ are too high"; they stood 6th and 7th, over each
+    // player's own 10+ run at 13th and 19th): such a line was "new today" (+0.35) on the day the rule was made, while every
+    // other standing run on the page is marked down as an old story (−1). It now dates from the day the run reached its bar
+    // (s.barDay), so it ages like the run beside it. Its score is unchanged.
     const second = Boolean(FAMILY[s.key]) && (STREAK_WEIGHT[s.key] ?? 1) * s.length < best[`${s.id}|${FAMILY[s.key]}`];
     if (second && !seasonStands(s)) continue;
     if (!teams.has(s.team) || s.length < 5) continue;
@@ -241,7 +245,7 @@ function streakLines(trends, teams) {
     // of his own career once it is half the bar (s.ownBest: his longest before).
     const mine = !hist && s.bar && s.length < s.bar && s.ownBest != null && s.length > s.ownBest && s.length >= s.bar / 2 ? `; the longest run of his career${s.ownBest >= 5 ? ` (his longest before: ${s.ownBest})` : ""}` : "";
     if (s.bar && s.length < s.bar && !hist && !mine) continue;
-    out.push({ team: s.team, player: s.name, kind: "streak", ...(second ? { siteOnly: true, listOnly: true } : {}), text: `${head}${every}${hist}${mine}`, sr: { k: s.key, n: s.length, since: s.since || null, last: s.last || null, base: `${head}${every}` }, ...(old ? { was: `${old}${hist}${mine}` } : hist || mine ? { was: `${head}${every}` } : {}), score: (s.bar ? barScore(s.length, s.bar) * (s.length >= s.bar && s.ownBest != null && !runStands(s, longest[s.key]) ? STANDS.none : 1) : streakScore(s.length * w)) + up });
+    out.push({ team: s.team, player: s.name, kind: "streak", ...(second ? { siteOnly: true, listOnly: true, ...(s.barDay ? { firstSeen: s.barDay } : {}) } : {}), text: `${head}${every}${hist}${mine}`, sr: { k: s.key, n: s.length, since: s.since || null, last: s.last || null, base: `${head}${every}` }, ...(old ? { was: `${old}${hist}${mine}` } : hist || mine ? { was: `${head}${every}` } : {}), score: (s.bar ? barScore(s.length, s.bar) * (s.length >= s.bar && s.ownBest != null && !runStands(s, longest[s.key]) ? STANDS.none : 1) : streakScore(s.length * w)) + up });
   }
   return out;
 }

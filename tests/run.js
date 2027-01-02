@@ -11470,7 +11470,7 @@ await bridgeChecks(ok, root);
     const tr = (list) => T8.tonightCandidates({ watch: { today: "2027-01-02", teams: [], games: [{ id: "1", homeTri: "AAA", awayTri: "BBB" }] }, trends: { streaks: list }, leaders: { gameKeys: ["team", "id", "stat", "run", "played"], games: [], names: {} } }).all.filter((l) => l.kind === "streak");
     const S = (o) => ({ id: "luka", name: "Luka Dončić", team: "AAA", ofGames: 27, ...o });
     const lines = tr([S({ key: "pts10", label: "10+ points", length: 232, bar: 83, ownBest: 211, carried: 205, thisSeason: 27, since: "2023-01-30", last: "2026-12-31", seasonPart: 27, seasonAbove: 9 }),
-      S({ key: "pts20", label: "20+ points", length: 27, bar: 21, ownBest: 36, seasonPart: 27, seasonAbove: 2 }), S({ key: "pts25", label: "25+ points", length: 12, bar: 11, ownBest: 20, seasonPart: 12, seasonAbove: 5 }),
+      S({ key: "pts20", label: "20+ points", length: 27, bar: 21, ownBest: 36, seasonPart: 27, seasonAbove: 2, barDay: "2026-12-14" }), S({ key: "pts25", label: "25+ points", length: 12, bar: 11, ownBest: 20, seasonPart: 12, seasonAbove: 5 }),
       S({ id: "dame", name: "Damian Lillard", key: "three", label: "Made a three", length: 66, bar: 50, ownBest: 150, carried: 47, thisSeason: 19, ofGames: 19, since: "2024-11-20", last: "2026-12-29", seasonPart: 19, seasonAbove: 6 }),
       S({ id: "z", name: "League Long", team: "ZZZ", key: "three", label: "Made a three", length: 111, bar: 50, ownBest: 268 }), S({ id: "y", name: "League Longer", team: "ZZZ", key: "pts20", label: "20+ points", length: 30, bar: 21, ownBest: 141, seasonPart: 30, seasonAbove: 1 })]);
     const by = (re) => lines.find((l) => re.test(l.text)), near = (x, y) => Math.abs(x - y) < 0.005;
@@ -11478,6 +11478,14 @@ await bridgeChecks(ok, root);
       && near(by(/made a three in 66/).score, T8.barScore(66, 50) * 0.7) && T8.STANDS.season === 3 && T8.seasonStands({ bar: 21, seasonPart: 27, seasonAbove: 2 }) && !T8.seasonStands({ bar: 50, seasonPart: 19, seasonAbove: 2 }) && !T8.seasonStands({ bar: 21, seasonPart: 27, seasonAbove: 4 }) && !T8.seasonStands({ bar: 21, seasonPart: 27 }),
       "a run contained to this season (0.370.171; \"Luka Dončić: 20+ points in 27 straight games, every game this season\"): when the part played this season is past the bar and no more than three players in the league have one as long this season, the run keeps its full score and is said beside his stronger run of the same family, on the ranked list only (not in its game's card, no NBA Live card); Lillard's made three in 66 straight, 19 of them this season, stays at 0.7; a second run that does not stand out is still not said",
       JSON.stringify(lines.map((l) => [l.text, l.score])));
+    // 0.370.172 (the user, 1/2/27, 9:44 AM: "I think Doncic 20+ and Shai 20+ are too high"): the second run dates from the day it reached its bar
+    const BR8 = await import("../src/anticipate/briefing.js"), twenty = by(/20\+ points in 27/), ten = by(/10\+ points in 232/);
+    const dated = Array.from({ length: 27 }, (_, i) => ({ d: `2026-${i < 10 ? "11" : "12"}-${String((i < 10 ? i : i - 10) + 1).padStart(2, "0")}` }));
+    const B8 = BR8.briefing({ all: [twenty, ten], games: [{ away: "BBB", home: "AAA" }], stars: { "Luka Dončić": 1 }, seen: {}, today: "2027-01-02" }), f8 = (re) => B8.ranked.concat(B8.more || []).find((l) => re.test(l.text));
+    ok(twenty.firstSeen === "2026-12-14" && !ten.firstSeen && TR.barDay(dated, 27, 21) === "2026-12-11" && TR.barDay(dated, 19, 50) === null && TR.barDay(dated, 27, null) === null && TR.barDay(dated.slice(0, 5), 27, 21) === null
+      && f8(/20\+ points in 27/)?.age === 19 && f8(/10\+ points in 232/)?.age === 0,
+      "a second run's age (0.370.172): the line dates from the day the run reached its bar (its 21st game), so on the day it is first said it is an old story like the run beside it, not new today; a run under its bar has no such day",
+      JSON.stringify([twenty.firstSeen, TR.barDay(dated, 27, 21), f8(/20\+ points in 27/), f8(/10\+ points in 232/)].map((x) => (x && x.text ? [x.text.slice(0, 30), x.isNew, x.age] : x))));
   }
   {
     // bridge v125 (the user, 12/31, of "25. Donovan Mitchell · 1,930" in gold under the top five and the dots: "I don't need a golden
